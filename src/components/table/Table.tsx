@@ -58,17 +58,19 @@ export default function CustomTable<T extends { id: number | string }>({
               );
               return (
                 <Box key={cell.id} py={1}>
-                  {header && cell.column.id !== SELECT_COL_ID && (
-                    <Box
-                      fontSize="xs"
-                      onClick={cell.column.getToggleSortingHandler()}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                    </Box>
-                  )}
+                  {header &&
+                    cell.column.id !== SELECT_COL_ID &&
+                    cell.column.accessorFn && (
+                      <Box
+                        fontSize="xs"
+                        onClick={cell.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                      </Box>
+                    )}
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </Box>
               );

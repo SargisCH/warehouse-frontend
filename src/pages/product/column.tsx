@@ -45,7 +45,7 @@ const columnHelper = createColumnHelper<RowObj>();
 
 const BooleanCell = ({ value }: { value: boolean }) => {
   return (
-    <Flex align="center" pl={9}>
+    <Flex align="center" pl={{ base: 0, md: 9 }}>
       {value ? (
         <FontAwesomeIcon icon={faCheckCircle} color="green" />
       ) : (
@@ -72,7 +72,7 @@ const Header = ({ header }: { header: string }) => {
   return (
     <Text
       justifyContent="space-between"
-      align="center"
+      align={{ base: "left", md: "center" }}
       fontSize={{ sm: "10px", lg: "12px" }}
       color="gray.400"
     >
@@ -193,6 +193,7 @@ export default function getProductCoumns(
           to={links.productHistory(row.original.id)}
           size="sm"
           variant="ghost"
+          px={{ base: 0, md: 3 }}
           onClick={(event) => event.stopPropagation()}
         >
           {t("common.stockHistory.title")}

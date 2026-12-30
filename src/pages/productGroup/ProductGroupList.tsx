@@ -61,7 +61,7 @@ function ProductGroupList() {
       header: () => (
         <Text
           justifyContent="space-between"
-          align="center"
+          align={{ base: "left", md: "center" }}
           fontSize={{ sm: "10px", lg: "12px" }}
           color="gray.400"
         >

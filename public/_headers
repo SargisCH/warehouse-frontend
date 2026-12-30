@@ -1,2 +1,8 @@
 /version.json
   Cache-Control: no-store
+
+/service-worker.js
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache

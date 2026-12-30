@@ -1,4 +1,9 @@
 {
+  "pwa": {
+    "install": "Install Pahak",
+    "ios": "In Safari, tap Share, then Add to Home Screen. Enable Open as Web App if available and tap Add.",
+    "offline": "You are offline. Reconnect before saving changes."
+  },
   "openNavigation": "Open navigation",
   "ui": {
     "warning": "Warning",

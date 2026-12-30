@@ -19,6 +19,7 @@ import i18next from "i18next";
 import common_am from "./translations/am/common.json";
 import common_en from "./translations/en/common.json";
 import FullPageLoader from "components/fullPageLoader/FullPageLoader";
+import { PahakProvider } from "components/Pahak";
 import ReleaseUpdateBanner from "components/ReleaseUpdateBanner";
 
 i18next.init(
@@ -118,7 +119,9 @@ ReactDOM.render(
     <React.StrictMode>
       <Provider store={store}>
         <I18nextProvider i18n={i18next}>
-          <App />
+          <PahakProvider>
+            <App />
+          </PahakProvider>
           <ReleaseUpdateBanner />
         </I18nextProvider>
       </Provider>
@@ -126,3 +129,21 @@ ReactDOM.render(
   </ChakraProvider>,
   document.getElementById("root"),
 );
+
+if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/service-worker.js", { updateViaCache: "none" })
+      .then((registration) => {
+        // Refresh the worker without interrupting unsaved forms. The release
+        // banner lets the user choose when to reload the open page.
+        window.addEventListener(
+          "online",
+          () => void registration.update().catch(() => {}),
+        );
+      })
+      .catch((error) =>
+        console.warn("Pahak service worker registration failed", error),
+      );
+  });
+}

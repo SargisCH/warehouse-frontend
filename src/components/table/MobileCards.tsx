@@ -46,7 +46,12 @@ export function MobileCards<T>({
     <Stack spacing={3} minW={0} overflowWrap="anywhere">
       {(externallyPaged ? rows : rows.slice(start, start + PAGE_SIZE)).map(
         (row, offset) => (
-          <Card key={rowKey(row, start + offset)} borderWidth="1px" p={3}>
+          <Card
+            key={rowKey(row, start + offset)}
+            borderWidth="1px"
+            p={3}
+            textAlign="start"
+          >
             {renderFields(row, start + offset)}
             {onEdit && (
               <Button mt={2} minH="44px" onClick={() => onEdit(row)}>

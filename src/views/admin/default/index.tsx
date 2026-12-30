@@ -23,6 +23,7 @@
 // Chakra imports
 
 import { Box, Icon, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
+import { InstallPahak } from "components/Pahak";
 import MiniStatistics from "components/card/MiniStatistics";
 import IconBox from "components/icons/IconBox";
 import { MdBarChart } from "react-icons/md";
@@ -61,6 +62,7 @@ export default function UserReports() {
 
   return (
     <Box pt={{ base: "0px", md: "80px", xl: "80px" }}>
+      <InstallPahak />
       <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="20px" mb="20px">
         <MiniStatistics
           startContent={
