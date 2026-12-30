@@ -293,7 +293,7 @@ const UpsertClient = () => {
   return (
     <Box as="form" onSubmit={handleSubmit(onSubmit)}>
       <Flex direction="column" gap="20px">
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <FormControl>
             <FormLabel>{t("common.client.code")}</FormLabel>
             <Input
@@ -304,15 +304,15 @@ const UpsertClient = () => {
           </FormControl>
           {textField("name", "common.client.name")}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {textField("legalName", "common.client.legalName")}
           {textField("taxId", "common.client.taxId")}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {textField("legalAddress", "common.client.legalAddress")}
           {textField("address", "common.client.address")}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {textField("phoneNumber", "common.client.phoneNumber", "tel")}
           {textField(
             "otherPhoneNumber",
@@ -320,7 +320,7 @@ const UpsertClient = () => {
             "tel",
           )}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {textField("email", "common.client.email", "email")}
           {selectField(
             "clientGroupId",
@@ -329,7 +329,7 @@ const UpsertClient = () => {
             groupOptions,
           )}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {selectField(
             "salesZoneId",
             "common.salesZone.salesZone",
@@ -349,7 +349,7 @@ const UpsertClient = () => {
             managerOptions,
           )}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {selectField(
             "paymentType",
             "common.sale.paymentType",
@@ -357,7 +357,7 @@ const UpsertClient = () => {
             paymentTypeOptions,
           )}
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           {textField("paymentTermDays", "common.client.paymentTermDays")}
           {textField("debtLimit", "common.client.debtLimit")}
           {textField("overdueDebtLimit", "common.client.overdueDebtLimit")}

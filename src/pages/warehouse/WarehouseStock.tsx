@@ -1,3 +1,5 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Alert,
   Box,
@@ -5,7 +7,6 @@ import {
   Flex,
   Heading,
   Spinner,
-  Table,
   Tbody,
   Td,
   Text,
@@ -24,8 +25,9 @@ import { links } from "routes";
 export default function WarehouseStock() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
+  const paging = useListPage({id});
   const { currentData, isFetching, isError, refetch } = useGetWarehouseStockQuery(
-    id,
+    {id,page:paging.page},
     { refetchOnMountOrArgChange: true },
   );
   const unitLabel = (name?: string | null) =>
@@ -61,7 +63,7 @@ export default function WarehouseStock() {
       )}
       {currentData && currentData.products.length > 0 && (
         <Box overflowX="auto">
-          <Table size="sm">
+          <ResponsiveTable externallyPaged size="sm">
             <Thead>
               <Tr>
                 <Th scope="col">{t("common.stockHistory.product")}</Th>
@@ -94,9 +96,10 @@ export default function WarehouseStock() {
                 </Tr>
               ))}
             </Tfoot>
-          </Table>
+          </ResponsiveTable>
         </Box>
       )}
+      <ListPage {...paging} count={currentData?.totalCount} />
     </Card>
   );
 }

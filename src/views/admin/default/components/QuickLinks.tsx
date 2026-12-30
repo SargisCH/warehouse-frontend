@@ -50,7 +50,7 @@ export default function QuickLinks() {
       {links.map((route) => (
         <NavLink key={route.path} to={route.layout + route.path}>
           <Card
-            py="20px"
+            p={{ base: "12px", md: "20px" }}
             h="100%"
             transition="border-color .2s, transform .2s"
             border="2px solid transparent"
@@ -71,7 +71,7 @@ export default function QuickLinks() {
               >
                 {route.icon}
               </Flex>
-              <Text color={textColor} fontSize="lg" fontWeight="700">
+              <Text minW={0} color={textColor} fontSize={{ base: "md", md: "lg" }} fontWeight="700">
                 {route.translationKey
                   ? t(`common.${route.translationKey}`)
                   : route.name}

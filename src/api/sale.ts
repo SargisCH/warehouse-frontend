@@ -9,6 +9,7 @@ import {
 
 // Every «Վաճառք» list filter. Blank values are dropped rather than sent empty.
 export type SaleFilters = {
+  page?: number;
   searchTerm?: string;
   sortKey?: string;
   sortOrder?: string;

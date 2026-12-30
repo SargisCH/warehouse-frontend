@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import {
   Box,
   Button,
@@ -32,7 +33,9 @@ function PaymentList({ isRefund = false }: Props) {
   const setFilter = (key: keyof MoneyFilters, value: string) =>
     setFilters((current) => ({ ...current, [key]: value }));
 
-  const { data } = useGetPaymentsQuery({
+  const paging = useListPage({ ...filters, isRefund });
+  const { currentData: data } = useGetPaymentsQuery({
+    page: paging.page,
     ...filters,
     kind: isRefund ? "REFUND" : "IN",
   });
@@ -69,7 +72,7 @@ function PaymentList({ isRefund = false }: Props) {
   return (
     <Card flexDirection="column" w="100%" px="0px" minHeight="500px">
       <Box px="25px" mb="8px">
-        <Flex justifyContent="space-between" align="center">
+        <Flex wrap="wrap" justifyContent="space-between" align="center">
           <Text color={textColor} fontSize="22px" fontWeight="700">
             {isRefund
               ? t("common.payment.refundList")
@@ -152,6 +155,7 @@ function PaymentList({ isRefund = false }: Props) {
       <Box px="12px">
         <DataGrid
           columns={columns}
+          externallyPaged
           rows={data?.rows ?? []}
           rowKey={(row) => row.id}
           totals={{ amount: data?.totals.amount }}
@@ -161,6 +165,7 @@ function PaymentList({ isRefund = false }: Props) {
             )
           }
         />
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

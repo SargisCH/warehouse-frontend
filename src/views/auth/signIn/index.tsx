@@ -267,7 +267,7 @@ function SignIn() {
                       </FormControl>
                     )}
                   </Field>
-                  <Flex justifyContent="space-between" align="center" mb="24px">
+                  <Flex wrap="wrap" gap={2} justifyContent="space-between" align="center" mb="24px">
                     <FormControl display="flex" alignItems="center">
                       <Checkbox
                         id="remember-login"
@@ -288,7 +288,7 @@ function SignIn() {
                       <Text
                         color={textColorBrand}
                         fontSize="sm"
-                        w="124px"
+                        w={{ base: "auto", md: "124px" }}
                         fontWeight="500"
                       >
                         {t("common.auth.forgotPasswordLink")}

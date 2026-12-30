@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { MobileCards } from "./MobileCards";
 import {
   Flex,
   TableContainer,
@@ -14,71 +14,70 @@ import {
 } from "@chakra-ui/react";
 import { flexRender, Table as ReactTable } from "@tanstack/react-table";
 import { useHistory } from "react-router-dom";
-import Pagination from "../pagination/Pagination";
 
 const SELECT_COL_ID = "select-col";
 
 type Props<T> = {
   tableInstance: ReactTable<T>;
   editRowUrl?: (id: string) => string;
-  totalPages?: number;
+  externallyPaged?: boolean;
   rowSelection?: Record<number | string, boolean | number | string>;
 };
 
 export default function CustomTable<T extends { id: number | string }>({
   tableInstance,
   editRowUrl,
-  totalPages,
+  externallyPaged,
 }: Props<T>) {
   const history = useHistory();
-  const [page, setPage] = useState(1);
+
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const borderColor = useColorModeValue("gray.200", "whiteAlpha.100");
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   if (isMobile) {
+    const headers = tableInstance.getFlatHeaders();
+    const select = headers.find((header) => header.column.id === SELECT_COL_ID);
     return (
       <Box>
-        {tableInstance.getRowModel().rows.map((row) => (
-          <Box
-            key={row.id}
-            borderWidth="1px"
-            borderRadius="lg"
-            overflow="hidden"
-            p="4"
-            mb="4"
-          >
-            {row.getVisibleCells().map((cell) => {
+        {select &&
+          flexRender(select.column.columnDef.header, select.getContext())}
+        <MobileCards
+          externallyPaged={externallyPaged}
+          rows={tableInstance.getRowModel().rows}
+          rowKey={(row) => row.id}
+          onEdit={
+            editRowUrl
+              ? (row) => history.push(editRowUrl(String(row.original.id)))
+              : undefined
+          }
+          renderFields={(row) =>
+            row.getVisibleCells().map((cell) => {
+              const header = headers.find(
+                (item) => item.column.id === cell.column.id,
+              );
               return (
-                <Box
-                  key={cell.id}
-                  display="flex"
-                  justifyContent="space-between"
-                  py="2"
-                >
-                  <Box
-                    as="span"
-                    fontSize={"16px"}
-                    css={{ p: { fontSize: "14px" } }}
-                  >
-                    {flexRender(
-                      cell.column.columnDef.header,
-                      cell.getContext() as any,
-                    )}
-                  </Box>
-                  <Box as="span">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </Box>
+                <Box key={cell.id} py={1}>
+                  {header && cell.column.id !== SELECT_COL_ID && (
+                    <Box
+                      fontSize="xs"
+                      onClick={cell.column.getToggleSortingHandler()}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </Box>
+                  )}
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </Box>
               );
-            })}
-          </Box>
-        ))}
-        {/*{sharedElements}*/}
+            })
+          }
+        />
       </Box>
     );
   }
-  console.log("rerender custom table:");
   return (
     <TableContainer maxHeight={"700px"} overflowY="auto">
       <Table
@@ -155,12 +154,6 @@ export default function CustomTable<T extends { id: number | string }>({
           })}
         </Tbody>
       </Table>
-      <Pagination
-        setQueryParams
-        currentPage={page}
-        onPageChange={(pageUpdated) => setPage(pageUpdated)}
-        totalPages={totalPages || 1}
-      />
     </TableContainer>
   );
 }

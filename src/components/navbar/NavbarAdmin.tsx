@@ -56,7 +56,7 @@ export default function AdminNavbar(props: {
 
   return (
     <Box
-      mt={6}
+      mt={{ base: 2, md: 6 }}
       boxShadow={navbarShadow}
       bg={navbarBg}
       borderColor={navbarBorder}
@@ -80,7 +80,7 @@ export default function AdminNavbar(props: {
       pb="8px"
       right={{ base: "12px", md: "30px", lg: "30px", xl: "30px" }}
       px={{
-        sm: paddingX,
+        base: "0px",
         md: "10px",
       }}
       ps={{
@@ -99,13 +99,13 @@ export default function AdminNavbar(props: {
       <Flex
         w="100%"
         flexDirection={{
-          sm: "column",
+          base: "column",
           md: "row",
         }}
         alignItems={{ xl: "center" }}
         mb={gap}
       >
-        <Box mb={{ sm: "8px", md: "0px" }}>
+        <Box display={{ base: "none", md: "block" }}>
           <Breadcrumb>
             <BreadcrumbItem color={secondaryText} fontSize="sm" mb="5px">
               <BreadcrumbLink href="#" color={secondaryText}>
@@ -140,7 +140,7 @@ export default function AdminNavbar(props: {
             {brandText}
           </Link>
         </Box>
-        <Box ms="auto" w={{ sm: "100%", md: "unset" }}>
+        <Box ms="auto" w={{ base: "100%", md: "unset" }}>
           <AdminNavbarLinks
             onOpen={props.onOpen}
             secondary={props.secondary}

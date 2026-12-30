@@ -1,9 +1,10 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Box,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -21,7 +22,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetClientGroupsQuery } from "api/clientGroup";
+import { useClientGroupPageQuery } from "api/listPages";
 import { ClientGroup } from "types";
 // Custom components
 import Card from "components/card/Card";
@@ -52,8 +53,12 @@ function ClientGroupList() {
     queryObject.sortOrder = sorting[0].desc ? "desc" : "asc";
   }
 
-  const { data: clientGroups = [], refetch } =
-    useGetClientGroupsQuery(queryObject);
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useClientGroupPageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const clientGroups = data?.rows ?? [];
 
   useEffect(() => {
     refetch();
@@ -136,7 +141,7 @@ function ClientGroupList() {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent={"space-between"}>
+        <Flex wrap="wrap" justifyContent={"space-between"}>
           <Text
             color={textColor}
             fontSize="22px"
@@ -150,7 +155,7 @@ function ClientGroupList() {
             link={links.createClientGroup}
           />
         </Flex>
-        <Flex marginTop={"20px"} justifyContent="flex-start">
+        <Flex wrap="wrap" marginTop={"20px"} justifyContent="flex-start">
           <Box marginRight={10} width={"200px"}>
             <Input
               placeholder={t("common.searchTerm")}
@@ -161,7 +166,13 @@ function ClientGroupList() {
         </Flex>
       </Box>
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Tr key={headerGroup.id}>
@@ -216,7 +227,8 @@ function ClientGroupList() {
               </Tr>
             ))}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

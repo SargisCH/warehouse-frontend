@@ -1,17 +1,16 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Box,
-  Button,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
   Th,
   Thead,
   Tr,
-  useBreakpointValue,
   useColorModeValue,
 } from "@chakra-ui/react";
 import {
@@ -23,7 +22,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetSuppliersQuery } from "api/supplier";
+import { useSupplierPageQuery } from "api/listPages";
 import { Supplier } from "types";
 // Custom components
 import Card from "components/card/Card";
@@ -58,8 +57,12 @@ function SupplierList() {
     queryObject.sortOrder = sorting[0].desc ? "desc" : "asc";
   }
 
-  const { data: supplierArray = [], refetch } =
-    useGetSuppliersQuery(queryObject);
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useSupplierPageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const supplierArray = data?.rows ?? [];
 
   useEffect(() => {
     refetch();
@@ -77,7 +80,6 @@ function SupplierList() {
     }, 500);
   };
 
-  const isMobile = useBreakpointValue({ base: true, md: false });
   const columns: ColumnDef<Supplier, any>[] = [
     columnHelper.accessor("name", {
       id: "name",
@@ -138,22 +140,6 @@ function SupplierList() {
       ),
     }),
   ];
-  if (isMobile) {
-    columns.push(
-      columnHelper.display({
-        id: "edit_action",
-        header: () => null,
-        cell: (info) => (
-          <Button
-            colorScheme={"teal"}
-            onClick={() => history.push(links.manager(info.row.original.id))}
-          >
-            {t("common.edit")}
-          </Button>
-        ),
-      }),
-    );
-  }
 
   const table = useReactTable({
     data: supplierArray,
@@ -168,70 +154,6 @@ function SupplierList() {
     },
   });
 
-  if (isMobile) {
-    return (
-      <Box>
-        <Flex px="25px" mb="8px" flexDirection={"column"}>
-          <Flex justifyContent={"space-between"}>
-            <Text
-              color={textColor}
-              fontSize="22px"
-              fontWeight="700"
-              lineHeight="100%"
-            >
-              {t("common.supplier.supplierListasdasd")}
-            </Text>
-            <TableAddButton
-              label={t("common.supplier.addSuppliesr")}
-              link={links.createSupplier}
-            />
-          </Flex>
-          <Flex mt={3} marginRight={10} width={"200px"}>
-            <Input
-              placeholder={t("common.searchTerm")}
-              value={searchTerm}
-              onChange={handleSearchTermChange}
-            />
-          </Flex>
-        </Flex>
-        {table.getRowModel().rows.map((row) => (
-          <Box
-            key={row.id}
-            borderWidth="1px"
-            borderRadius="lg"
-            overflow="hidden"
-            p="4"
-            mb="4"
-          >
-            {row.getVisibleCells().map((cell) => {
-              return (
-                <Box
-                  key={cell.id}
-                  display="flex"
-                  justifyContent="space-between"
-                  py="2"
-                >
-                  <Box
-                    as="span"
-                    fontSize={"16px"}
-                    css={{ p: { fontSize: "14px" } }}
-                  >
-                    {flexRender(
-                      cell.column.columnDef.header,
-                      cell.getContext() as any,
-                    )}
-                  </Box>
-                  <Box as="span">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        ))}
-      </Box>
-    );
-  }
   return (
     <Card
       flexDirection="column"
@@ -242,7 +164,7 @@ function SupplierList() {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent={"space-between"}>
+        <Flex wrap="wrap" justifyContent={"space-between"}>
           <Text
             color={textColor}
             fontSize="22px"
@@ -256,7 +178,7 @@ function SupplierList() {
             link={links.createSupplier}
           />
         </Flex>
-        <Flex marginTop={"20px"} justifyContent="flex-start">
+        <Flex wrap="wrap" marginTop={"20px"} justifyContent="flex-start">
           <Box marginRight={10} width={"200px"}>
             <Input
               placeholder={t("common.searchTerm")}
@@ -267,7 +189,13 @@ function SupplierList() {
         </Flex>
       </Box>
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Tr key={headerGroup.id}>
@@ -331,7 +259,8 @@ function SupplierList() {
               );
             })}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

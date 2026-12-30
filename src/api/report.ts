@@ -30,7 +30,7 @@ const reportApi = api.injectEndpoints({
     // «Վաճառքների վերլուծություն»
     getSalesAnalysis: builder.query<
       ReportResponse,
-      SalesReportFilters & { dateFrom: string; dateTo: string }
+      SalesReportFilters & { page?: number; dateFrom: string; dateTo: string }
     >({
       query: (filters) => ({
         url: `report/sales-analysis?${toQueryString(filters)}`,
@@ -45,6 +45,7 @@ const reportApi = api.injectEndpoints({
         measures: Measure[];
       },
       SalesReportFilters & {
+        page?: number;
         periods: Array<{ from: string; to: string }>;
         groupBy: GroupDimension[];
         measures: Measure[];
@@ -66,7 +67,7 @@ const reportApi = api.injectEndpoints({
         opening: string;
         closing: string;
       },
-      { clientId: string; dateFrom: string; dateTo: string }
+      { page?: number; clientId: string; dateFrom: string; dateTo: string }
     >({
       providesTags: ["ClientBalance"],
       query: (filters) => ({
@@ -78,6 +79,7 @@ const reportApi = api.injectEndpoints({
     getClientBalances: builder.query<
       ReportResponse & { date: string },
       {
+        page?: number;
         date?: string;
         clientGroupId?: string;
         managerId?: string;
@@ -92,8 +94,13 @@ const reportApi = api.injectEndpoints({
     }),
     // «Ըստ մենեջերի մնացորդներ»
     getManagerBalances: builder.query<
-      { date: string; rows: ManagerBalanceRow[]; totals: { balance: string } },
-      { date?: string }
+      {
+        totalCount?: number;
+        date: string;
+        rows: ManagerBalanceRow[];
+        totals: { balance: string };
+      },
+      { page?: number; date?: string }
     >({
       providesTags: ["ManagerCash"],
       query: (filters) => ({
@@ -104,7 +111,7 @@ const reportApi = api.injectEndpoints({
     // «Ըստ մենեջերի ապրանքի մնացորդ»
     getManagerStockReport: builder.query<
       ReportResponse<ManagerStockReportRow>,
-      { managerId?: string; productGroupId?: string }
+      { page?: number; managerId?: string; productGroupId?: string }
     >({
       providesTags: ["ManagerStock"],
       query: (filters) => ({
@@ -123,4 +130,5 @@ export const {
   useGetClientBalancesQuery,
   useGetManagerBalancesQuery,
   useGetManagerStockReportQuery,
+  useLazyGetManagerStockReportQuery,
 } = reportApi;

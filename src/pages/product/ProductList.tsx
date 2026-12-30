@@ -1,3 +1,4 @@
+import { ListPage } from "components/pagination/ListPage";
 import { useMemo } from "react";
 import {
   Box,
@@ -13,7 +14,6 @@ import {
 } from "@chakra-ui/react";
 import {
   getCoreRowModel,
-  getSortedRowModel,
   SortingState,
   useReactTable,
   RowSelectionState,
@@ -24,7 +24,7 @@ import Card from "components/card/Card";
 import * as React from "react";
 import { OptionType } from "../../types";
 import "./product.css";
-import { useLocation } from "react-router-dom";
+import { useLocation, useHistory } from "react-router-dom";
 import { links } from "../../routes";
 import { TableAddButton } from "components/tableAddButton/TableAddButton";
 import { useTranslation } from "react-i18next";
@@ -116,8 +116,19 @@ function ProductList() {
   const location = useLocation();
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [quantityDetails, setQuantityDetails] = React.useState<RowObj>();
-  const queryString = location.search;
-  const { data: productResponse } = useGetProductQuery(
+  const history = useHistory();
+  const params = new URLSearchParams(location.search);
+  const requestedPage = Number(params.get("page"));
+  const page =
+    Number.isInteger(requestedPage) &&
+    requestedPage > 0 &&
+    requestedPage <= 1000000
+      ? requestedPage
+      : 1;
+  params.set("page", String(page));
+  const queryString = "?" + params.toString();
+  React.useEffect(() => setRowSelection({}), [queryString]);
+  const { currentData: productResponse } = useGetProductQuery(
     { queryString },
     {
       refetchOnMountOrArgChange: true,
@@ -133,7 +144,9 @@ function ProductList() {
   const { data: units = [] } = useGetUnitsQuery();
   const { data: groups = [], refetch } = useGetProductGroupQuery();
   const { data: warehouses = [] } = useGetWarehouseQuery();
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const sorting: SortingState = params.get("sortKey")
+    ? [{ id: params.get("sortKey"), desc: params.get("sortOrder") === "desc" }]
+    : [];
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const { t } = useTranslation();
   const cellClickHandlers = useMemo(() => {
@@ -147,7 +160,8 @@ function ProductList() {
 
   const options = useMemo(() => {
     const unitOptions = transformOptions(units, {
-      label: (unit) => t(`common.units.${unit.name}`, { defaultValue: unit.name }),
+      label: (unit) =>
+        t(`common.units.${unit.name}`, { defaultValue: unit.name }),
       value: "id",
     });
     return {
@@ -174,9 +188,24 @@ function ProductList() {
       sorting,
       rowSelection,
     },
-    onSortingChange: setSorting,
+    manualSorting: true,
+    enableMultiSort: false,
+    onSortingChange: (update) => {
+      const [sort] = typeof update === "function" ? update(sorting) : update;
+      params.set("page", "1");
+      if (sort) {
+        params.set("sortKey", sort.id);
+        params.set("sortOrder", sort.desc ? "desc" : "asc");
+      } else {
+        params.delete("sortKey");
+        params.delete("sortOrder");
+      }
+      history.replace({
+        pathname: location.pathname,
+        search: params.toString(),
+      });
+    },
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     getRowId: (row) => String(row.id),
@@ -252,13 +281,20 @@ function ProductList() {
       <Box>
         <CustomTable<RowObj>
           tableInstance={table}
-          totalPages={
-            productResponse?.totalCount
-              ? Math.floor(productResponse.totalCount / 10)
-              : 1
-          }
+          externallyPaged
           editRowUrl={links.productItem}
           rowSelection={rowSelection}
+        />
+        <ListPage
+          page={page}
+          count={productResponse?.totalCount}
+          change={(next) => {
+            params.set("page", String(next));
+            history.replace({
+              pathname: location.pathname,
+              search: params.toString(),
+            });
+          }}
         />
         <MoveToWarehouseModal<RowObj>
           isOpen={isOpen}

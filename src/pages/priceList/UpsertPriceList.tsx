@@ -1,3 +1,5 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Box,
   Button,
@@ -8,7 +10,6 @@ import {
   Grid,
   Input,
   Spinner,
-  Table,
   Tbody,
   Td,
   Text,
@@ -17,7 +18,7 @@ import {
   Tr,
   useColorModeValue,
 } from "@chakra-ui/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useHistory, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -39,8 +40,6 @@ type Row = {
   price: string;
 };
 
-const visibleProductCount = 10;
-
 const UpsertPriceList = () => {
   const { t } = useTranslation();
   const history = useHistory();
@@ -56,8 +55,6 @@ const UpsertPriceList = () => {
   const [rows, setRows] = useState<Row[]>([]);
   const [productSearch, setProductSearch] = useState("");
   const [productQuery, setProductQuery] = useState("");
-  const [productPickerMaxHeight, setProductPickerMaxHeight] = useState<string>();
-  const productTableRef = useRef<HTMLTableElement>(null);
   const [productToFocus, setProductToFocus] = useState<number | null>(null);
   const [loadedPriceListId, setLoadedPriceListId] = useState<string>();
 
@@ -69,47 +66,17 @@ const UpsertPriceList = () => {
   const searchTerm = productSearch.trim();
   const selectedProductIds = new Set(rows.map((row) => row.productId));
   const canEdit = !priceListId || loadedPriceListId === priceListId;
+  const paging = useListPage({ productQuery });
   const {
-    currentData: products = [],
+    currentData: productPage,
     isFetching,
     isError,
   } = useGetPriceListProductsQuery(
-    { searchTerm: productQuery },
+    { searchTerm: productQuery, page: paging.page },
     { refetchOnMountOrArgChange: true },
   );
+  const products = productPage?.data ?? [];
   const loadingProducts = isFetching || productQuery !== searchTerm;
-
-  useLayoutEffect(() => {
-    const table = productTableRef.current;
-    if (
-      loadingProducts ||
-      isError ||
-      !table ||
-      products.length <= visibleProductCount
-    ) {
-      setProductPickerMaxHeight(undefined);
-      return;
-    }
-
-    const visibleRows = Array.from(table.tBodies[0].rows).slice(
-      0,
-      visibleProductCount,
-    );
-    const lastVisibleRow = visibleRows[visibleRows.length - 1];
-    const updateMaxHeight = () => {
-      const height =
-        lastVisibleRow.getBoundingClientRect().bottom -
-        table.getBoundingClientRect().top;
-      setProductPickerMaxHeight(`${Math.ceil(height)}px`);
-    };
-
-    updateMaxHeight();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(updateMaxHeight);
-    if (table.tHead) observer.observe(table.tHead);
-    visibleRows.forEach((row) => observer.observe(row));
-    return () => observer.disconnect();
-  }, [isError, loadingProducts, products.length]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setProductQuery(searchTerm), 200);
@@ -215,7 +182,7 @@ const UpsertPriceList = () => {
           </FormControl>
         </Flex>
 
-        <Flex gap="24px">
+        <Flex direction={{ base: "column", md: "row" }} gap="24px">
           <Checkbox
             isChecked={isDefault}
             onChange={(e) => setIsDefault(e.target.checked)}
@@ -262,7 +229,6 @@ const UpsertPriceList = () => {
             </Box>
             <Box
               id="price-list-product-picker"
-              maxH={productPickerMaxHeight}
               overflow="auto"
               aria-busy={loadingProducts}
             >
@@ -279,7 +245,7 @@ const UpsertPriceList = () => {
                   )}
                 </Text>
               ) : (
-                <Table ref={productTableRef} size="sm">
+                <ResponsiveTable externallyPaged size="sm">
                   <Thead>
                     <Tr>
                       <Th>{t("common.priceList.productCode")}</Th>
@@ -318,9 +284,10 @@ const UpsertPriceList = () => {
                       );
                     })}
                   </Tbody>
-                </Table>
+                </ResponsiveTable>
               )}
             </Box>
+            <ListPage {...paging} count={productPage?.totalCount} />
           </Box>
 
           <Box
@@ -349,7 +316,7 @@ const UpsertPriceList = () => {
               </Box>
             ) : (
               <Box overflowX="auto">
-                <Table size="sm" variant="simple">
+                <ResponsiveTable followAdd size="sm" variant="simple">
                   <Thead>
                     <Tr>
                       <Th>{t("common.priceList.productCode")}</Th>
@@ -411,13 +378,13 @@ const UpsertPriceList = () => {
                       </Tr>
                     ))}
                   </Tbody>
-                </Table>
+                </ResponsiveTable>
               </Box>
             )}
           </Box>
         </Grid>
 
-        <Flex gap="12px">
+        <Flex wrap="wrap" gap="12px">
           <Button colorScheme="teal" onClick={onSubmit} isDisabled={!canEdit}>
             {t("common.save")}
           </Button>
@@ -438,7 +405,9 @@ const UpsertPriceList = () => {
             const res: any = await deletePriceList(priceListId);
             setIsDeleteDialogOpened(false);
             if (res?.error) {
-              setError(res.error?.data?.message || t("common.ui.requestFailed"));
+              setError(
+                res.error?.data?.message || t("common.ui.requestFailed"),
+              );
               return;
             }
             history.push(links.priceLists);

@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import {
   Alert,
   AlertIcon,
@@ -58,8 +59,9 @@ export default function ManagerCash() {
       { date },
       { skip: kind === "OPENING" || !managerId || !date, refetchOnMountOrArgChange: true },
     );
-  const { data: history = [], isLoading: historyLoading, isError: historyError } =
-    useGetManagerCashHistoryQuery();
+  const paging = useListPage({});
+  const { currentData: result, isLoading: historyLoading, isError: historyError } =
+    useGetManagerCashHistoryQuery(paging.page);
   const [create, { isLoading }] = useCreateManagerCashEntryMutation();
   const balance = balances?.rows.find(
     (row) => String(row.managerId) === managerId
@@ -268,11 +270,12 @@ export default function ManagerCash() {
             },
             { id: "note", label: t("common.sale.note") },
           ]}
-          rows={history}
+          externallyPaged rows={result?.rows ?? []}
           rowKey={(row) => row.id}
           emptyText={t("common.managerCash.noReceipts")}
         />
       )}
+      <ListPage {...paging} count={result?.totals.count} />
     </ReportCard>
   );
 }

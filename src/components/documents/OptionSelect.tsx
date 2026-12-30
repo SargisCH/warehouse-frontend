@@ -29,7 +29,7 @@ export function OptionSelect({
     ? options.filter((o) => (value as string[]).includes(o.value))
     : (options.find((o) => o.value === value) ?? null);
   return (
-    <FormControl width={width}>
+    <FormControl width={{ base: "100%", md: width }}>
       {label ? <FormLabel fontSize="sm">{label}</FormLabel> : null}
       <Select
         isClearable

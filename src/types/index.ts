@@ -473,6 +473,7 @@ export type GroupDimension = (typeof GROUP_DIMENSIONS)[number];
 export type Measure = "quantity" | "amount";
 
 export type ReportResponse<T = Record<string, any>> = {
+  totalCount?: number;
   rows: T[];
   totals: Record<string, string>;
 };

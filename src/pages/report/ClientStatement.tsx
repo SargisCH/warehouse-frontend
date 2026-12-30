@@ -1,3 +1,4 @@
+import { ListPage } from "components/pagination/ListPage";
 import {
   Button,
   Flex,
@@ -25,7 +26,8 @@ export default function ClientStatement() {
     dayjs().startOf("month").format("YYYY-MM-DD"),
   );
   const [dateTo, setDateTo] = useState(today());
-  const [run, { data, isFetching }] = useLazyGetClientStatementQuery();
+  const [run, { originalArgs, data, isFetching }] =
+    useLazyGetClientStatementQuery();
   const { data: clients = [] } = useGetClientQuery();
 
   const documentLabel = (row: any) =>
@@ -66,7 +68,7 @@ export default function ClientStatement() {
             colorScheme="teal"
             isDisabled={!clientId}
             isLoading={isFetching}
-            onClick={() => run({ clientId, dateFrom, dateTo })}
+            onClick={() => run({ page: 1, clientId, dateFrom, dateTo })}
           >
             {t("common.report.run")}
           </Button>
@@ -74,7 +76,12 @@ export default function ClientStatement() {
       }
     >
       {data ? (
-        <Flex gap="24px" px="12px" mb="8px">
+        <Flex
+          direction={{ base: "column", md: "row" }}
+          gap="24px"
+          px="12px"
+          mb="8px"
+        >
           <Text fontWeight="700">
             {t("common.report.opening")}: {formatMoney(data.opening)}
           </Text>
@@ -84,6 +91,7 @@ export default function ClientStatement() {
         </Flex>
       ) : null}
       <DataGrid
+        externallyPaged
         columns={[
           {
             id: "entryDate",
@@ -110,6 +118,13 @@ export default function ClientStatement() {
         totals={data?.totals}
         emptyText={t("common.report.noData")}
       />
+      {originalArgs && (
+        <ListPage
+          page={originalArgs.page ?? 1}
+          change={(page) => run({ ...originalArgs, page })}
+          count={data?.totalCount}
+        />
+      )}
     </ReportCard>
   );
 }

@@ -61,9 +61,15 @@ const warehouseApi = api.injectEndpoints({
         method: "GET",
       }),
     }),
-    getWarehouseStock: builder.query<WarehouseStock, string>({
+    getWarehouseStock: builder.query<
+      WarehouseStock & { totalCount: number },
+      { id: string; page: number }
+    >({
       providesTags: ["WarehouseStock"],
-      query: (id) => ({ url: `warehouses/${id}/stock` }),
+      query: ({ id, page }) => ({
+        url: `warehouses/${id}/stock`,
+        params: { page },
+      }),
     }),
   }),
 });

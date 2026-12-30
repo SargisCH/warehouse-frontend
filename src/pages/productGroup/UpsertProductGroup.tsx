@@ -74,7 +74,7 @@ const UpsertProductGroup = (props: { create: boolean }) => {
   }
   return (
     <Flex direction="column">
-      <Flex gap="20px">
+      <Flex direction={{ base: "column", md: "row" }} gap="20px">
         <Flex direction={"column"} gap="20px">
           <FormControl>
             <FormLabel>{t("common.name")}</FormLabel>

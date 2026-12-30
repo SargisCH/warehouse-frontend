@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import SalePaymentDialog from "./SalePaymentDialog";
 import {
   Badge,
@@ -14,7 +15,6 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
-  Table,
   Tbody,
   Td,
   Text,
@@ -512,7 +512,7 @@ const UpsertSale = () => {
 
         {/* «Ապրանքներ» */}
         <Box>
-          <Flex justify="space-between" align="center" mb="8px">
+          <Flex wrap="wrap" justify="space-between" align="center" mb="8px">
             <Text fontSize="18px" fontWeight="700" color={textColor}>
               {t("common.sale.products")}
             </Text>
@@ -534,7 +534,7 @@ const UpsertSale = () => {
             </Text>
           ) : (
             <Box maxH={readOnly ? undefined : "396px"} overflow="auto">
-              <Table
+              <ResponsiveTable followAdd
                 size="sm"
                 variant="simple"
                 sx={readOnly ? undefined : {
@@ -594,11 +594,11 @@ const UpsertSale = () => {
                     </Tr>
                   ))}
                 </Tbody>
-              </Table>
+              </ResponsiveTable>
             </Box>
           )}
 
-          <Flex justify="flex-end" mt="8px" gap="16px">
+          <Flex wrap="wrap" justify="flex-end" mt="8px" gap="16px">
             <Text fontWeight="700" color={textColor}>
               {t("common.sale.totalAmount")}: {money(readOnly ? loaded?.totalAmount : total)}
             </Text>
@@ -608,7 +608,7 @@ const UpsertSale = () => {
         {/* What settled this document since it was saved. */}
         {readOnly && loaded ? (
           <Box>
-            <Flex gap="24px" mb="8px">
+            <Flex direction={{ base: "column", md: "row" }} gap="24px" mb="8px">
               <Text fontWeight="700" color={textColor}>
                 {t("common.sale.paidAmount")}: {money(loaded.settledAmount)}
               </Text>
@@ -680,7 +680,7 @@ const UpsertSale = () => {
           </FormControl>
         </Flex>
 
-        <Flex gap="12px">
+        <Flex wrap="wrap" gap="12px">
           {!readOnly ? (
             <>
               <Button colorScheme="teal" onClick={() => askPaid(false)}>

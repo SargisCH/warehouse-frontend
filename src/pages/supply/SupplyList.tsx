@@ -1,17 +1,16 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Box,
-  Button,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
   Th,
   Thead,
   Tr,
-  useBreakpointValue,
   useColorModeValue,
 } from "@chakra-ui/react";
 import {
@@ -23,14 +22,13 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetSuppliesQuery } from "api/supply";
+import { useSupplyPageQuery } from "api/listPages";
 import { Supply } from "types";
 // Custom components
 import Card from "components/card/Card";
 import * as React from "react";
 import dayjs from "dayjs";
 import "./supply.css";
-import { useHistory } from "react-router-dom";
 import { links } from "routes";
 import { TableAddButton } from "components/tableAddButton/TableAddButton";
 import { useTranslation } from "react-i18next";
@@ -59,7 +57,12 @@ function SupplyList() {
     queryObject.sortOrder = sorting[0].desc ? "desc" : "asc";
   }
 
-  const { data: supplyArray = [], refetch } = useGetSuppliesQuery(queryObject);
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useSupplyPageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const supplyArray = data?.rows ?? [];
   const { data: warehousesData } = useGetWarehouseQuery();
 
   const getWarehouseName = (id: number) => {
@@ -72,7 +75,6 @@ function SupplyList() {
 
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const borderColor = useColorModeValue("gray.200", "whiteAlpha.100");
-  const history = useHistory();
 
   const handleSearchTermChange = (e: any) => {
     setSearchTerm(e.target.value);
@@ -82,7 +84,6 @@ function SupplyList() {
     }, 500);
   };
 
-  const isMobile = useBreakpointValue({ base: true, md: false });
   const columns: ColumnDef<Supply, any>[] = [
     columnHelper.accessor("documentId", {
       id: "document",
@@ -165,25 +166,6 @@ function SupplyList() {
       ),
     }),
   ];
-  if (isMobile) {
-    columns.push(
-      columnHelper.display({
-        id: "edit_action",
-        header: () => null,
-        cell: (info) => (
-          <Button
-            position={"static"}
-            colorScheme={"teal"}
-            onClick={() => {
-              history.push(links.supply(info.row.original.id));
-            }}
-          >
-            {t("common.edit")}
-          </Button>
-        ),
-      }),
-    );
-  }
 
   const table = useReactTable({
     data: supplyArray,
@@ -198,70 +180,6 @@ function SupplyList() {
     },
   });
 
-  if (isMobile) {
-    return (
-      <Box>
-        <Flex px="25px" mb="8px" flexDirection={"column"}>
-          <Flex justifyContent={"space-between"}>
-            <Text
-              color={textColor}
-              fontSize="22px"
-              fontWeight="700"
-              lineHeight="100%"
-            >
-              {t("common.supply.supplyList")}
-            </Text>
-            <TableAddButton
-              label={t("common.supply.addSupply")}
-              link={links.createSupply}
-            />
-          </Flex>
-          <Flex mt={3} marginRight={10} width={"200px"}>
-            <Input
-              placeholder={t("common.searchTerm")}
-              value={searchTerm}
-              onChange={handleSearchTermChange}
-            />
-          </Flex>
-        </Flex>
-        {table.getRowModel().rows.map((row) => (
-          <Box
-            key={row.id}
-            borderWidth="1px"
-            borderRadius="lg"
-            overflow="hidden"
-            p="4"
-            mb="4"
-          >
-            {row.getVisibleCells().map((cell) => {
-              return (
-                <Box
-                  key={cell.id}
-                  display="flex"
-                  justifyContent="space-between"
-                  py="2"
-                >
-                  <Box
-                    as="span"
-                    fontSize={"16px"}
-                    css={{ p: { fontSize: "14px" } }}
-                  >
-                    {flexRender(
-                      cell.column.columnDef.header,
-                      cell.getContext() as any,
-                    )}
-                  </Box>
-                  <Box as="span">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        ))}
-      </Box>
-    );
-  }
   return (
     <Card
       flexDirection="column"
@@ -272,7 +190,7 @@ function SupplyList() {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent={"space-between"}>
+        <Flex wrap="wrap" justifyContent={"space-between"}>
           <Text
             color={textColor}
             fontSize="22px"
@@ -286,7 +204,7 @@ function SupplyList() {
             link={links.createSupply}
           />
         </Flex>
-        <Flex marginTop={"20px"} justifyContent="flex-start">
+        <Flex wrap="wrap" marginTop={"20px"} justifyContent="flex-start">
           <Box marginRight={10} width={"200px"}>
             <Input
               placeholder={t("common.searchTerm")}
@@ -297,7 +215,13 @@ function SupplyList() {
         </Flex>
       </Box>
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Tr key={headerGroup.id}>
@@ -335,13 +259,7 @@ function SupplyList() {
           <Tbody>
             {table.getRowModel().rows.map((row) => {
               return (
-                <Tr
-                  key={row.id}
-                  cursor="pointer"
-                  onClick={() => {
-                    history.push(links.supply(row.original.id));
-                  }}
-                >
+                <Tr key={row.id}>
                   {row.getVisibleCells().map((cell) => {
                     return (
                       <Td
@@ -361,7 +279,8 @@ function SupplyList() {
               );
             })}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

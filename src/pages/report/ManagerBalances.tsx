@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { Alert, Button, FormControl, FormLabel, Input, Spinner } from "@chakra-ui/react";
 import { useState } from "react";
 import { useHistory } from "react-router-dom";
@@ -15,8 +16,9 @@ export default function ManagerBalances() {
   const { t } = useTranslation();
   const history = useHistory<ManagerCashPrefill>();
   const [date, setDate] = useState(today());
+  const paging = useListPage({date});
   const { currentData: data, isFetching, isError } = useGetManagerBalancesQuery(
-    { date },
+    { date, page:paging.page },
     { skip: !date, refetchOnMountOrArgChange: true }
   );
 
@@ -39,7 +41,7 @@ export default function ManagerBalances() {
       ) : isFetching && !data ? (
         <Spinner size="sm" label={t("common.managerCash.loadingBalances")} />
       ) : (
-        <DataGrid
+        <DataGrid externallyPaged
           columns={[
             { id: "managerCode", label: t("common.manager.code") },
             { id: "managerName", label: t("common.sale.manager") },
@@ -74,6 +76,7 @@ export default function ManagerBalances() {
           emptyText={t("common.report.noData")}
         />
       )}
+      <ListPage {...paging} count={data?.totalCount} />
     </ReportCard>
   );
 }

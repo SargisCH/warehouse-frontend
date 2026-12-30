@@ -150,7 +150,7 @@ export default function MoveToWarehouseModal<
                   errors?.products?.[index]?.quantity?.message;
 
                 return (
-                  <Flex gap={4}>
+                  <Flex wrap="wrap" gap={4}>
                     <Controller
                       name={`products.${index}.productId`}
                       control={control}

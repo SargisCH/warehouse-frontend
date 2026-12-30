@@ -1,3 +1,6 @@
+import { createInstance } from "i18next";
+import { I18nextProvider } from "react-i18next";
+import en from "translations/en/common.json";
 import React from "react";
 import "@testing-library/jest-dom";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -18,6 +21,14 @@ jest.mock("layouts/auth/Default", () => ({ children }: any) => <>{children}</>);
 jest.mock("components/fullPageLoader/FullPageLoader", () => () => (
   <div role="status">Signing in</div>
 ));
+
+const i18n = createInstance();
+beforeAll(async () => {
+  await i18n.init({
+    lng: "en",
+    resources: { en: { translation: { common: en } } },
+  });
+});
 
 const getUser = jest.fn();
 const unwrap = jest.fn();
@@ -46,30 +57,32 @@ function submit() {
   render(
     <ChakraProvider>
       <MemoryRouter>
-        <SignIn />
+        <I18nextProvider i18n={i18n}>
+          <SignIn />
+        </I18nextProvider>
       </MemoryRouter>
-    </ChakraProvider>
+    </ChakraProvider>,
   );
-  fireEvent.change(screen.getByPlaceholderText("mail@simmmple.com"), {
+  fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "user@example.com" },
   });
-  fireEvent.change(screen.getByPlaceholderText("Min. 8 characters"), {
+  fireEvent.change(screen.getByPlaceholderText(en.auth.passwordHint), {
     target: { value: "wrong-password" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+  fireEvent.click(screen.getByRole("button", { name: en.auth.signIn }));
 }
 
 test("Cognito errors release the spinner and allow another attempt", async () => {
   (signIn as jest.Mock).mockRejectedValueOnce(
-    new Error("Incorrect username or password.")
+    new Error("Incorrect username or password."),
   );
   submit();
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Incorrect username or password."
+    "Incorrect username or password.",
   );
   expect(screen.queryByRole("status")).toBeNull();
   expect(getUser).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+  fireEvent.click(screen.getByRole("button", { name: en.auth.signIn }));
   await waitFor(() => expect(getUser).toHaveBeenCalledWith("user@example.com"));
   await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 });
@@ -80,10 +93,10 @@ test("backend errors are shown instead of leaving the login spinner running", as
   });
   submit();
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Warehouse API is unavailable."
+    "Warehouse API is unavailable.",
   );
   expect(screen.queryByRole("status")).toBeNull();
-  expect(screen.getByRole("button", { name: "Sign In" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: en.auth.signIn })).toBeTruthy();
 });
 
 test("unsupported Cognito challenges show an explanation and release the spinner", async () => {
@@ -93,7 +106,7 @@ test("unsupported Cognito challenges show an explanation and release the spinner
   });
   submit();
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Additional sign-in verification is required."
+    en.auth.additionalVerification,
   );
   expect(screen.queryByRole("status")).toBeNull();
   expect(getUser).not.toHaveBeenCalled();
@@ -127,7 +140,7 @@ test("a different existing account is signed out before authenticating the reque
   expect(signOut).toHaveBeenCalledTimes(1);
   expect(signIn).toHaveBeenCalledTimes(2);
   expect((signOut as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
-    (signIn as jest.Mock).mock.invocationCallOrder[1]
+    (signIn as jest.Mock).mock.invocationCallOrder[1],
   );
   await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 });

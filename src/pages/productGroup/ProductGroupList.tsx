@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { useEffect } from "react";
 import {
   Box,
@@ -16,11 +17,10 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getSortedRowModel,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetProductGroupQuery } from "../../api/productGroup";
+import { useProductGroupPageQuery } from "api/listPages";
 // Custom components
 import Card from "components/card/Card";
 import * as React from "react";
@@ -42,11 +42,18 @@ const columnHelper = createColumnHelper<RowObj>();
 
 // const columns = columnsDataCheck;
 function ProductGroupList() {
-  const { data: productGroupArray = [], refetch } = useGetProductGroupQuery();
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const queryObject = { sortOrder: sorting[0]?.desc ? "desc" : "asc" };
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useProductGroupPageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const productGroupArray = data?.rows ?? [];
   useEffect(() => {
     refetch();
   }, [refetch]);
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const columns = [
     columnHelper.accessor("name", {
@@ -80,7 +87,7 @@ function ProductGroupList() {
     },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    manualSorting: true,
     debugTable: true,
   });
   return (
@@ -91,7 +98,13 @@ function ProductGroupList() {
       overflowX={{ sm: "scroll", lg: "hidden" }}
       position={"static"}
     >
-      <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
+      <Flex
+        wrap="wrap"
+        px="25px"
+        mb="8px"
+        justifyContent="space-between"
+        align="center"
+      >
         <Text
           color={textColor}
           fontSize="22px"
@@ -107,9 +120,11 @@ function ProductGroupList() {
       </Flex>
       <Box>
         <CustomTable<RowObj>
+          externallyPaged
           tableInstance={table}
           editRowUrl={links.productGroup}
         />
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

@@ -1,10 +1,11 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Badge,
   Box,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -22,7 +23,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetSalesZonesQuery } from "api/salesZone";
+import { useSalesZonePageQuery } from "api/listPages";
 import { SalesZone } from "types";
 // Custom components
 import Card from "components/card/Card";
@@ -54,7 +55,12 @@ function SalesZoneList() {
     queryObject.sortOrder = sorting[0].desc ? "desc" : "asc";
   }
 
-  const { data: salesZones = [], refetch } = useGetSalesZonesQuery(queryObject);
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useSalesZonePageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const salesZones = data?.rows ?? [];
 
   useEffect(() => {
     refetch();
@@ -157,7 +163,7 @@ function SalesZoneList() {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent={"space-between"}>
+        <Flex wrap="wrap" justifyContent={"space-between"}>
           <Text
             color={textColor}
             fontSize="22px"
@@ -171,7 +177,7 @@ function SalesZoneList() {
             link={links.createSalesZone}
           />
         </Flex>
-        <Flex marginTop={"20px"} justifyContent="flex-start">
+        <Flex wrap="wrap" marginTop={"20px"} justifyContent="flex-start">
           <Box marginRight={10} width={"200px"}>
             <Input
               placeholder={t("common.searchTerm")}
@@ -182,7 +188,13 @@ function SalesZoneList() {
         </Flex>
       </Box>
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Tr key={headerGroup.id}>
@@ -237,7 +249,8 @@ function SalesZoneList() {
               </Tr>
             ))}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

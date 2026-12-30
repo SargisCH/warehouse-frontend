@@ -150,7 +150,7 @@ const UpsertSalesZone = () => {
   return (
     <Box as="form" onSubmit={handleSubmit(onSubmit)}>
       <Flex direction="column" gap="20px">
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <FormControl>
             <FormLabel>{t("common.salesZone.code")}</FormLabel>
             <Input
@@ -177,7 +177,7 @@ const UpsertSalesZone = () => {
             )}
           />
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <Controller
             name="managerId"
             control={control}

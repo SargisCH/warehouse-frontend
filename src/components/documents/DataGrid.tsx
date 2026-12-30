@@ -10,8 +10,10 @@ import {
   Thead,
   Tr,
   useColorModeValue,
+  useBreakpointValue,
 } from "@chakra-ui/react";
 import { ReactNode } from "react";
+import { MobileCards } from "components/table/MobileCards";
 import dayjs from "dayjs";
 import { formatMoney, formatQuantity } from "helpers/money";
 
@@ -26,6 +28,7 @@ export type GridColumn<T> = {
 type Props<T> = {
   columns: GridColumn<T>[];
   rows: T[];
+  externallyPaged?: boolean;
   rowKey: (row: T, index: number) => string | number;
   onRowClick?: (row: T) => void;
   // Footer values by column id, shown under the matching column.
@@ -45,6 +48,7 @@ const formatCell = (value: any, format?: GridColumn<any>["format"]) => {
 export function DataGrid<T>({
   columns,
   rows,
+  externallyPaged,
   rowKey,
   onRowClick,
   totals,
@@ -54,6 +58,49 @@ export function DataGrid<T>({
   const borderColor = useColorModeValue("gray.200", "whiteAlpha.100");
   const numeric = (column: GridColumn<T>) =>
     column.format === "money" || column.format === "quantity";
+
+  const mobile = useBreakpointValue({ base: true, md: false });
+  const renderCell = (row: T, column: GridColumn<T>) =>
+    column.render
+      ? column.render(row)
+      : formatCell((row as any)[column.id], column.format);
+
+  if (mobile) {
+    if (!rows.length) {
+      return (
+        <Box textAlign="center" p={6}>
+          {emptyText ?? "—"}
+        </Box>
+      );
+    }
+    const field = (column: GridColumn<T>, value: ReactNode) => (
+      <Box key={column.id} py={1} color={textColor} fontSize="sm">
+        <Text fontSize="xs" color="gray.500">
+          {column.label}
+        </Text>
+        <Box minW={0}>{value}</Box>
+      </Box>
+    );
+    return (
+      <MobileCards
+        rows={rows}
+        externallyPaged={externallyPaged}
+        rowKey={rowKey}
+        onEdit={onRowClick}
+        renderFields={(row) =>
+          columns.map((column) => field(column, renderCell(row, column)))
+        }
+        footer={
+          totals &&
+          columns
+            .filter((column) => column.id in totals)
+            .map((column) =>
+              field(column, formatCell(totals[column.id], column.format)),
+            )
+        }
+      />
+    );
+  }
 
   return (
     <Box overflowX="auto">
@@ -88,9 +135,7 @@ export function DataGrid<T>({
                   isNumeric={numeric(column)}
                 >
                   <Text color={textColor} fontSize="sm">
-                    {column.render
-                      ? column.render(row)
-                      : formatCell((row as any)[column.id], column.format)}
+                    {renderCell(row, column)}
                   </Text>
                 </Td>
               ))}

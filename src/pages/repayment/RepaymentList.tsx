@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import {
   Box,
   Button,
@@ -29,7 +30,11 @@ function RepaymentList() {
   const setFilter = (key: keyof MoneyFilters, value: string) =>
     setFilters((current) => ({ ...current, [key]: value }));
 
-  const { data } = useGetRepaymentsQuery(filters);
+  const paging = useListPage(filters);
+  const { currentData: data } = useGetRepaymentsQuery({
+    ...filters,
+    page: paging.page,
+  });
   const { data: clients = [] } = useGetClientQuery();
   const { data: clientGroups = [] } = useGetClientGroupsQuery();
 
@@ -59,7 +64,7 @@ function RepaymentList() {
   return (
     <Card flexDirection="column" w="100%" px="0px" minHeight="500px">
       <Box px="25px" mb="8px">
-        <Flex justifyContent="space-between" align="center">
+        <Flex wrap="wrap" justifyContent="space-between" align="center">
           <Text color={textColor} fontSize="22px" fontWeight="700">
             {t("common.repayment.repaymentList")}
           </Text>
@@ -115,11 +120,13 @@ function RepaymentList() {
       <Box px="12px">
         <DataGrid
           columns={columns}
+          externallyPaged
           rows={data?.rows ?? []}
           rowKey={(row) => row.id}
           totals={{ amount: data?.totals.amount }}
           onRowClick={(row) => history.push(links.repayment(row.id))}
         />
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

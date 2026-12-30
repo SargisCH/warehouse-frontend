@@ -133,7 +133,7 @@ const UpsertClientGroup = () => {
   return (
     <Box as="form" onSubmit={handleSubmit(onSubmit)}>
       <Flex direction="column" gap="20px">
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <Controller
             name="name"
             control={control}

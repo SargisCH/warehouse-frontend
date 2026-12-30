@@ -235,7 +235,7 @@ function UpsertStockTransfer({ kind }: { kind: TransferKind }) {
               setup.showPrice ? { amount: existing.totalAmount } : undefined
             }
           />
-          <Flex gap="12px" mt="12px">
+          <Flex wrap="wrap" gap="12px" mt="12px">
             <Button onClick={() => history.push(setup.list)}>
               {t("common.close")}
             </Button>
@@ -331,7 +331,7 @@ function UpsertStockTransfer({ kind }: { kind: TransferKind }) {
           prices={prices}
           showPrice={setup.showPrice}
         />
-        <Flex gap="12px">
+        <Flex wrap="wrap" gap="12px">
           <Button colorScheme="teal" isLoading={saving} onClick={submit}>
             {t("common.save")}
           </Button>

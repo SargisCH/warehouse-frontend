@@ -1,3 +1,5 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import SalePaymentDialog from "./SalePaymentDialog";
 import {
   Badge,
@@ -6,7 +8,6 @@ import {
   Checkbox,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -72,8 +73,9 @@ function SaleList({ isReturn = false }: Props) {
   const { data: salesZones = [] } = useGetSalesZonesQuery();
   const { data: deliverers = [] } = useGetDeliverersQuery();
 
-  const { data, refetch } = useGetSalesQuery(
-    { ...filters, isReturn },
+  const paging = useListPage({ ...filters, isReturn });
+  const { currentData: data, refetch } = useGetSalesQuery(
+    { ...filters, isReturn, page: paging.page },
     { refetchOnMountOrArgChange: true },
   );
   const rows = data?.rows ?? [];
@@ -297,11 +299,14 @@ function SaleList({ isReturn = false }: Props) {
             {sale.items.map((item) => (
               <Box as="li" key={item.id ?? item.productId} whiteSpace="nowrap">
                 {item.productName || item.productCode || item.productId}
-                {" × "}{item.quantity} · {formatMoney(item.amount)}
+                {" × "}
+                {item.quantity} · {formatMoney(item.amount)}
               </Box>
             ))}
           </Box>
-        ) : "—";
+        ) : (
+          "—"
+        );
       case "paidAmount":
         return formatMoney(sale.settledAmount ?? sale.paidAmount);
       case "outstanding":
@@ -321,7 +326,7 @@ function SaleList({ isReturn = false }: Props) {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent="space-between" align="center">
+        <Flex wrap="wrap" justifyContent="space-between" align="center">
           <Text
             color={textColor}
             fontSize="22px"
@@ -330,7 +335,7 @@ function SaleList({ isReturn = false }: Props) {
           >
             {isReturn ? t("common.sale.returnList") : t("common.sale.saleList")}
           </Text>
-          <Flex gap="10px" align="center">
+          <Flex wrap="wrap" gap="10px" align="center">
             <ColumnPicker
               options={filterOptions}
               ordered={filterLayout.ordered}
@@ -379,7 +384,13 @@ function SaleList({ isReturn = false }: Props) {
       </Box>
 
       <Box>
-        <Table variant="simple" color="gray.500" mb="12px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="12px"
+          mt="12px"
+        >
           <Thead>
             <Tr>
               {layout.visible.map((columnId) => (
@@ -423,7 +434,7 @@ function SaleList({ isReturn = false }: Props) {
                   borderColor="transparent"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Flex gap="6px">
+                  <Flex wrap="wrap" gap="6px">
                     <Button
                       size="xs"
                       variant="outline"
@@ -451,11 +462,17 @@ function SaleList({ isReturn = false }: Props) {
               </Tr>
             ))}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
 
       {totals ? (
-        <Flex px="25px" gap="24px" pb="16px">
+        <Flex
+          direction={{ base: "column", md: "row" }}
+          px="25px"
+          gap="24px"
+          pb="16px"
+        >
           <Badge colorScheme="gray">
             {t("common.sale.rowCount", { count: totals.count })}
           </Badge>
