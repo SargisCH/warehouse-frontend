@@ -11,7 +11,7 @@ export default function Supplier() {
 
   return (
     <Box>
-      <h1>{t("supplier.title")}</h1>
+      <h1>{t("common.supplier.title")}</h1>
       <Switch>
         <Route path={`${match.path}`} exact={true}>
           <SupplierList />

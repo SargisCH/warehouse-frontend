@@ -1,9 +1,9 @@
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Box,
   Button,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -72,7 +72,7 @@ export function ProductLines({
 
   return (
     <Box>
-      <Table size="sm">
+      <ResponsiveTable followAdd size="sm">
         <Thead>
           <Tr>
             <Th width="40%">{t("common.sale.productName")}</Th>
@@ -152,8 +152,8 @@ export function ProductLines({
             </Tr>
           ))}
         </Tbody>
-      </Table>
-      <Flex justify="space-between" mt="8px" align="center">
+      </ResponsiveTable>
+      <Flex wrap="wrap" gap={2} justify="space-between" mt="8px" align="center">
         {!readOnly ? (
           <Button size="sm" onClick={() => onChange([...lines, emptyLine()])}>
             {t("common.add")}
@@ -161,7 +161,7 @@ export function ProductLines({
         ) : (
           <span />
         )}
-        <Flex gap="20px">
+        <Flex wrap="wrap" gap="20px">
           <Text fontSize="sm" fontWeight="700">
             {t("common.sale.quantity")}: {formatQuantity(totalQuantity)}
           </Text>

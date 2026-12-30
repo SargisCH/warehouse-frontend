@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { Flex, FormControl, FormLabel, Input } from "@chakra-ui/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,9 @@ export default function ClientBalances() {
   const [clientGroupId, setClientGroupId] = useState("");
   const [managerId, setManagerId] = useState("");
   const [salesZoneId, setSalesZoneId] = useState("");
-  const { data } = useGetClientBalancesQuery({
+  const paging = useListPage({ date, clientGroupId, managerId, salesZoneId });
+  const { currentData: data } = useGetClientBalancesQuery({
+    page: paging.page,
     date,
     clientGroupId,
     managerId,
@@ -72,6 +75,7 @@ export default function ClientBalances() {
       }
     >
       <DataGrid
+        externallyPaged
         columns={[
           { id: "clientCode", label: t("common.sale.clientCode") },
           { id: "clientName", label: t("common.sale.client") },
@@ -91,6 +95,7 @@ export default function ClientBalances() {
         totals={data?.totals}
         emptyText={t("common.report.noData")}
       />
+      <ListPage {...paging} count={data?.totalCount} />
     </ReportCard>
   );
 }

@@ -94,7 +94,7 @@ const UpsertSupplier = () => {
   return (
     <Box>
       <Flex direction="column" gap="20px">
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <FormControl>
             <FormLabel>{t("common.supplier.name")}</FormLabel>
             <Input

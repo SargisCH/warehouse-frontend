@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import {
   Box,
   Button,
@@ -34,7 +35,13 @@ function StockTransferList({ kind }: { kind: TransferKind }) {
   const setFilter = (key: keyof StockTransferFilters, value: string) =>
     setFilters((current) => ({ ...current, [key]: value }));
 
-  const { data: rows = [] } = useGetStockTransfersQuery({ ...filters, kind });
+  const paging = useListPage({ ...filters, kind });
+  const { currentData: data } = useGetStockTransfersQuery({
+    ...filters,
+    kind,
+    page: paging.page,
+  });
+  const rows = data?.rows ?? [];
   const { data: managers = [] } = useGetManagersQuery();
   const { data: warehouses = [] } = useGetWarehouseQuery();
 
@@ -77,7 +84,7 @@ function StockTransferList({ kind }: { kind: TransferKind }) {
   return (
     <Card flexDirection="column" w="100%" px="0px" minHeight="500px">
       <Box px="25px" mb="8px">
-        <Flex justifyContent="space-between" align="center">
+        <Flex wrap="wrap" justifyContent="space-between" align="center">
           <Text color={textColor} fontSize="22px" fontWeight="700">
             {t(`common.transfer.kinds.${kind}`)}
           </Text>
@@ -138,10 +145,12 @@ function StockTransferList({ kind }: { kind: TransferKind }) {
       <Box px="12px">
         <DataGrid
           columns={columns}
+          externallyPaged
           rows={rows}
           rowKey={(row) => row.id}
           onRowClick={(row) => history.push(`${setup.list}/upsert/${row.id}`)}
         />
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

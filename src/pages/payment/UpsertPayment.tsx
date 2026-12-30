@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Box,
   Button,
@@ -6,7 +7,6 @@ import {
   FormControl,
   FormLabel,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -257,7 +257,7 @@ const UpsertPayment = ({ isRefund = false }: Props) => {
             rowKey={(row) => row.id}
             totals={{ amount: existing.allocated }}
           />
-          <Flex gap="12px" mt="12px">
+          <Flex wrap="wrap" gap="12px" mt="12px">
             <Button onClick={() => history.push(listLink)}>
               {t("common.close")}
             </Button>
@@ -392,7 +392,7 @@ const UpsertPayment = ({ isRefund = false }: Props) => {
             <Text fontWeight="700" mb="8px" color={textColor}>
               {t("common.payment.settledDocuments")}
             </Text>
-            <Table size="sm">
+            <ResponsiveTable size="sm">
               <Thead>
                 <Tr>
                   <Th />
@@ -447,13 +447,13 @@ const UpsertPayment = ({ isRefund = false }: Props) => {
                   );
                 })}
               </Tbody>
-            </Table>
+            </ResponsiveTable>
             {!openItems.openSales.length ? (
               <Text fontSize="sm" color="gray.400" p="12px">
                 {t("common.payment.noOpenDocuments")}
               </Text>
             ) : null}
-            <Flex justify="flex-end" gap="24px" mt="8px">
+            <Flex direction={{ base: "column", md: "row" }} justify="flex-end" gap="24px" mt="8px">
               <Text fontSize="sm" fontWeight="700">
                 {t("common.payment.settled")}:{" "}
                 {formatMoney(fromCents(allocatedCents))}
@@ -471,7 +471,7 @@ const UpsertPayment = ({ isRefund = false }: Props) => {
           </Box>
         ) : null}
 
-        <Flex gap="12px">
+        <Flex wrap="wrap" gap="12px">
           <Button colorScheme="teal" onClick={submit}>
             {t("common.save")}
           </Button>

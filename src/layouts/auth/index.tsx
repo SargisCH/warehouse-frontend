@@ -75,7 +75,17 @@ export default function Auth({ userEmail }: { userEmail: string }) {
           transitionTimingFunction="linear, linear, ease"
         >
           {getRoute() ? (
-            <Box mx="auto" minH="100vh">
+            <Box
+              mx="auto"
+              minH="100dvh"
+              sx={{
+                "@media (max-width: 47.99em)": {
+                  overflowWrap: "anywhere",
+                  input: { fontSize: "16px", minHeight: "44px" },
+                  ".chakra-button": { minHeight: "44px", whiteSpace: "normal" },
+                },
+              }}
+            >
               <Switch>
                 {getRoutes(routes)}
                 <Redirect

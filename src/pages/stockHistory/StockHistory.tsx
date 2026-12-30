@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Alert,
   AlertIcon,
@@ -11,7 +12,6 @@ import {
   Link,
   Select,
   Spinner,
-  Table,
   Tbody,
   Td,
   Text,
@@ -223,7 +223,7 @@ function HistoryPage({ scope, id }: { scope: StockHistoryScope; id: string }) {
               <Text role="status">{t("common.stockHistory.empty")}</Text>
             ) : (
               <Box overflowX="auto" borderWidth="1px" borderRadius="md">
-                <Table size="sm">
+                <ResponsiveTable externallyPaged size="sm">
                   <Thead>
                     <Tr>
                       <Th>{t("common.stockHistory.date")}</Th>
@@ -309,7 +309,7 @@ function HistoryPage({ scope, id }: { scope: StockHistoryScope; id: string }) {
                       );
                     })}
                   </Tbody>
-                </Table>
+                </ResponsiveTable>
               </Box>
             )}
             {(page > 1 || currentData.hasMore) && (

@@ -66,8 +66,11 @@ type CashEntryInput = {
 
 const assetsApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getCompanyAssets: builder.query<AssetRow[], void>({
-      query: () => ({ url: "company-assets" }),
+    getCompanyAssets: builder.query<
+      { rows: AssetRow[]; totals: { count: number } },
+      number
+    >({
+      query: (page) => ({ params: { page }, url: "company-assets" }),
       providesTags: ["CompanyAssets"],
     }),
     getCompanyAsset: builder.query<AssetDetails, string>({
@@ -78,8 +81,14 @@ const assetsApi = api.injectEndpoints({
       query: () => ({ url: "company-assets/cash" }),
       providesTags: ["CompanyCash"],
     }),
-    getCompanyCashHistory: builder.query<CompanyCashMovement[], void>({
-      query: () => ({ url: "company-assets/cash/history" }),
+    getCompanyCashHistory: builder.query<
+      { rows: CompanyCashMovement[]; totals: { count: number } },
+      number
+    >({
+      query: (page) => ({
+        params: { page },
+        url: "company-assets/cash/history",
+      }),
       providesTags: ["CompanyCash"],
     }),
     addCompanyCashEntry: builder.mutation<unknown, CashEntryInput>({

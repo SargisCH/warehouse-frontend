@@ -18,8 +18,8 @@ type ManagerCashEntry = Omit<CashEntryInput, "note"> & {
 
 const managerCashApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getManagerCashHistory: builder.query<ManagerCashEntry[], void>({
-      query: () => ({ url: "manager-cash", method: "GET" }),
+    getManagerCashHistory: builder.query<{rows: ManagerCashEntry[]; totals: {count:number}}, number>({
+      query: (page) => ({ params: {page}, url: "manager-cash", method: "GET" }),
       providesTags: ["ManagerCash"],
     }),
     createManagerCashEntry: builder.mutation<unknown, CashEntryInput>({

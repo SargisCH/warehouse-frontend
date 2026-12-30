@@ -1,13 +1,13 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { useEffect } from "react";
 import { Box, Button, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import {
   createColumnHelper,
   getCoreRowModel,
-  getSortedRowModel,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetWarehouseQuery } from "../../api/warehouse";
+import { useWarehousePageQuery } from "api/listPages";
 import Card from "components/card/Card";
 import * as React from "react";
 import "./warehouse.css";
@@ -25,11 +25,18 @@ type RowObj = {
 const columnHelper = createColumnHelper<RowObj>();
 
 function WarehouseList() {
-  const { data: warehouseArray = [], refetch } = useGetWarehouseQuery();
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const queryObject = { sortOrder: sorting[0]?.desc ? "desc" : "asc" };
+  const paging = useListPage(queryObject);
+  const { currentData: data, refetch } = useWarehousePageQuery({
+    ...queryObject,
+    page: paging.page,
+  });
+  const warehouseArray = data?.rows ?? [];
   useEffect(() => {
     refetch();
   }, [refetch]);
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const columns = [
     columnHelper.accessor("name", {
@@ -101,7 +108,7 @@ function WarehouseList() {
     },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    manualSorting: true,
     debugTable: true,
   });
   return (
@@ -112,7 +119,13 @@ function WarehouseList() {
       overflowX={{ sm: "scroll", lg: "hidden" }}
       position={"static"}
     >
-      <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
+      <Flex
+        wrap="wrap"
+        px="25px"
+        mb="8px"
+        justifyContent="space-between"
+        align="center"
+      >
         <Text
           color={textColor}
           fontSize="22px"
@@ -128,10 +141,11 @@ function WarehouseList() {
       </Flex>
       <Box>
         <CustomTable<RowObj>
+          externallyPaged
           editRowUrl={links.warehouse}
           tableInstance={table}
-          totalPages={1}
         />
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

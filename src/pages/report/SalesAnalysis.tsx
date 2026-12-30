@@ -1,3 +1,4 @@
+import { ListPage } from "components/pagination/ListPage";
 import { Button, Flex, FormControl, FormLabel, Input } from "@chakra-ui/react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +27,8 @@ export default function SalesAnalysis() {
   );
   const [dateTo, setDateTo] = useState(today());
   const [filters, setFilters] = useState<SalesReportFilters>({});
-  const [run, { data, isFetching }] = useLazyGetSalesAnalysisQuery();
+  const [run, { originalArgs, data, isFetching }] =
+    useLazyGetSalesAnalysisQuery();
 
   const allColumns: Array<ColumnOption & Partial<GridColumn<any>>> = useMemo(
     () => [
@@ -75,7 +77,7 @@ export default function SalesAnalysis() {
       }
       filters={
         <Flex direction="column" gap="12px">
-          <Flex gap="12px" align="flex-end">
+          <Flex wrap="wrap" gap="12px" align="flex-end">
             <FormControl width="170px">
               <FormLabel fontSize="sm">{t("common.sale.dateFrom")}</FormLabel>
               <Input
@@ -95,7 +97,7 @@ export default function SalesAnalysis() {
             <Button
               colorScheme="teal"
               isLoading={isFetching}
-              onClick={() => run({ ...filters, dateFrom, dateTo })}
+              onClick={() => run({ page: 1, ...filters, dateFrom, dateTo })}
             >
               {t("common.report.run")}
             </Button>
@@ -105,12 +107,20 @@ export default function SalesAnalysis() {
       }
     >
       <DataGrid
+        externallyPaged
         columns={columns}
         rows={data?.rows ?? []}
         rowKey={(_, index) => index}
         totals={data?.totals}
         emptyText={t("common.report.noData")}
       />
+      {originalArgs && (
+        <ListPage
+          page={originalArgs.page ?? 1}
+          change={(page) => run({ ...originalArgs, page })}
+          count={data?.totalCount}
+        />
+      )}
     </ReportCard>
   );
 }

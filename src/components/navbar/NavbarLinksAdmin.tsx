@@ -58,16 +58,18 @@ export default function HeaderLinks(props: { secondary: boolean }) {
 
   return (
     <Flex
-      w={{ sm: "100%", md: "auto" }}
+      w={{ base: "100%", md: "auto" }}
+      justify={{ base: "space-between", md: "flex-start" }}
       alignItems="center"
       flexDirection="row"
       bg={menuBg}
       flexWrap={secondary ? { base: "wrap", md: "nowrap" } : "unset"}
-      p="12px"
+      p={{ base: "6px", md: "12px" }}
       borderRadius="30px"
       boxShadow={shadow}
     >
       <SearchBar
+        display={{ base: "none", md: "flex" }}
         mb={() => {
           if (secondary) {
             return { base: "10px", md: "unset" };
@@ -112,7 +114,7 @@ export default function HeaderLinks(props: { secondary: boolean }) {
         </Text>
       </Flex>
       <SidebarResponsive routes={routes} />
-      <Menu>
+      <Menu isLazy>
         <MenuButton p="0px">
           <Icon
             mt="6px"
@@ -130,9 +132,9 @@ export default function HeaderLinks(props: { secondary: boolean }) {
           bg={menuBg}
           border="none"
           mt="22px"
-          me={{ base: "30px", md: "unset" }}
+          me={{ base: "0px", md: "unset" }}
           minW={{ base: "unset", md: "400px", xl: "450px" }}
-          maxW={{ base: "360px", md: "unset" }}
+          maxW={{ base: "calc(100vw - 24px)", md: "unset" }}
         >
           <Flex w="100%" mb="20px">
             <Text fontSize="md" fontWeight="600" color={textColor}>
@@ -171,7 +173,7 @@ export default function HeaderLinks(props: { secondary: boolean }) {
         </MenuList>
       </Menu>
 
-      <Menu>
+      <Menu isLazy>
         <MenuButton p="0px">
           <Icon
             mt="6px"
@@ -185,13 +187,13 @@ export default function HeaderLinks(props: { secondary: boolean }) {
         <MenuList
           boxShadow={shadow}
           p="20px"
-          me={{ base: "30px", md: "unset" }}
+          me={{ base: "0px", md: "unset" }}
           borderRadius="20px"
           bg={menuBg}
           border="none"
           mt="22px"
           minW={{ base: "unset" }}
-          maxW={{ base: "360px", md: "unset" }}
+          maxW={{ base: "calc(100vw - 24px)", md: "unset" }}
         >
           <Image src={navImage} borderRadius="16px" mb="28px" />
           <Flex flexDirection="column">
@@ -256,7 +258,7 @@ export default function HeaderLinks(props: { secondary: boolean }) {
         {currency}
       </Text>
 
-      <Menu>
+      <Menu isLazy>
         <MenuButton p="0px">
           <Avatar
             _hover={{ cursor: "pointer" }}

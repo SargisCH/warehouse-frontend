@@ -1,3 +1,4 @@
+import { ListPage } from "components/pagination/ListPage";
 import {
   Button,
   Checkbox,
@@ -55,7 +56,7 @@ export default function SalesComparison() {
   const [sortBy, setSortBy] = useState<"label" | "value">("label");
   const [explodeKits, setExplodeKits] = useState(false);
   const [error, setError] = useState("");
-  const [run, { data, isLoading }] = useGetSalesComparisonMutation();
+  const [run, { originalArgs, data, isLoading }] = useGetSalesComparisonMutation();
 
   const toggle = <T,>(list: T[], item: T) =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -66,7 +67,7 @@ export default function SalesComparison() {
       setError(t("common.report.comparisonIncomplete"));
       return;
     }
-    const res: any = await run({
+    const res: any = await run({page:1,
       ...filters,
       periods: chosen,
       groupBy,
@@ -119,7 +120,7 @@ export default function SalesComparison() {
             <TabPanel px="0">
               <Flex direction="column" gap="8px" mb="12px">
                 {periods.map((period, index) => (
-                  <Flex key={index} gap="10px" align="center">
+                  <Flex wrap="wrap" key={index} gap="10px" align="center">
                     <Text fontSize="sm" width="130px">
                       {t("common.report.period", { n: index + 1 })}
                     </Text>
@@ -223,7 +224,7 @@ export default function SalesComparison() {
         </Tabs>
       }
     >
-      <DataGrid
+      <DataGrid externallyPaged
         columns={columns}
         rows={data?.rows ?? []}
         rowKey={(_, index) => index}
@@ -241,6 +242,7 @@ export default function SalesComparison() {
           confirmText={t("common.ui.ok")}
         />
       ) : null}
+      {originalArgs && <ListPage page={originalArgs.page ?? 1} change={page => run({...originalArgs,page})} count={data?.totalCount} />}
     </ReportCard>
   );
 }

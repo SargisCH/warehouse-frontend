@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import {
   Box,
   Button,
@@ -6,7 +7,6 @@ import {
   FormControl,
   FormLabel,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -198,7 +198,7 @@ const UpsertRepayment = () => {
             rowKey={(row) => row.id}
             totals={{ amount: existing.amount }}
           />
-          <Flex gap="12px" mt="12px">
+          <Flex wrap="wrap" gap="12px" mt="12px">
             <Button onClick={() => history.push(links.repayments)}>
               {t("common.close")}
             </Button>
@@ -276,7 +276,7 @@ const UpsertRepayment = () => {
 
         {openItems ? (
           <Box>
-            <Flex justify="space-between" align="center" mb="8px">
+            <Flex wrap="wrap" justify="space-between" align="center" mb="8px">
               <Text fontWeight="700" color={textColor}>
                 {t("common.repayment.availableFromSource")}:{" "}
                 {formatMoney(available)}
@@ -285,7 +285,7 @@ const UpsertRepayment = () => {
                 {t("common.repayment.fillOldestFirst")}
               </Button>
             </Flex>
-            <Table size="sm">
+            <ResponsiveTable size="sm">
               <Thead>
                 <Tr>
                   <Th />
@@ -340,7 +340,7 @@ const UpsertRepayment = () => {
                   );
                 })}
               </Tbody>
-            </Table>
+            </ResponsiveTable>
             {!openItems.openSales.length ? (
               <Text fontSize="sm" color="gray.400" p="12px">
                 {t("common.payment.noOpenDocuments")}
@@ -349,7 +349,7 @@ const UpsertRepayment = () => {
           </Box>
         ) : null}
 
-        <Flex gap="12px">
+        <Flex wrap="wrap" gap="12px">
           <Button colorScheme="teal" onClick={submit}>
             {t("common.save")}
           </Button>

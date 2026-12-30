@@ -291,7 +291,7 @@ const UpsertProduct = (props: { create: boolean }) => {
           />
         </Flex>
 
-        <Flex gap="20px" mt="4">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px" mt="4">
           <Controller
             name="unitId"
             control={control}
@@ -342,7 +342,7 @@ const UpsertProduct = (props: { create: boolean }) => {
             )}
           />
         </Flex>
-        <Flex mt="4">
+        <Flex mt="4" direction={{ base: "column", md: "row" }} gap={{ base: 3, md: 0 }}>
           <Controller
             name="forSale"
             control={control}

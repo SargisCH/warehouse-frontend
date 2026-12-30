@@ -15,7 +15,7 @@ export function ReportCard({ title, actions, filters, children }: Props) {
   return (
     <Card flexDirection="column" w="100%" px="0px" minHeight="500px">
       <Box px="25px" mb="12px">
-        <Flex justify="space-between" align="center">
+        <Flex wrap="wrap" justify="space-between" align="center">
           <Text color={textColor} fontSize="22px" fontWeight="700">
             {title}
           </Text>

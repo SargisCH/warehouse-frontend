@@ -146,7 +146,7 @@ const UpsertManager = ({ deliverer = false }: { deliverer?: boolean }) => {
   return (
     <Box as="form" onSubmit={handleSubmit(onSubmit)}>
       <Flex direction="column" gap="20px">
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <FormControl>
             <FormLabel>{t("common.manager.code")}</FormLabel>
             <Input
@@ -173,7 +173,7 @@ const UpsertManager = ({ deliverer = false }: { deliverer?: boolean }) => {
             )}
           />
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <Controller
             name="email"
             control={control}
@@ -209,7 +209,7 @@ const UpsertManager = ({ deliverer = false }: { deliverer?: boolean }) => {
             )}
           />
         </Flex>
-        <Flex gap="20px">
+        <Flex direction={{ base: "column", md: "row" }} gap="20px">
           <Controller
             name="salesZoneId"
             control={control}

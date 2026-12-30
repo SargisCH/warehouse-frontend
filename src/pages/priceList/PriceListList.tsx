@@ -1,10 +1,11 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Badge,
   Box,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -17,7 +18,7 @@ import * as React from "react";
 import { useHistory } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { useGetPriceListsQuery } from "api/priceList";
+import { useGetPriceListPageQuery } from "api/priceList";
 import Card from "components/card/Card";
 import { TableAddButton } from "components/tableAddButton/TableAddButton";
 import { links } from "routes";
@@ -33,10 +34,13 @@ function PriceListList() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [searchFilter, setSearchFilter] = React.useState("");
 
-  const { data: priceLists = [], refetch } = useGetPriceListsQuery({
+  const paging = useListPage({ searchFilter });
+  const { currentData: data, refetch } = useGetPriceListPageQuery({
+    page: paging.page,
     searchTerm: searchFilter,
   });
 
+  const priceLists = data?.rows ?? [];
   useEffect(() => {
     refetch();
   }, [refetch]);
@@ -64,7 +68,7 @@ function PriceListList() {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent="space-between">
+        <Flex wrap="wrap" justifyContent="space-between">
           <Text
             color={textColor}
             fontSize="22px"
@@ -89,7 +93,13 @@ function PriceListList() {
         </Flex>
       </Box>
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             <Tr>
               {headers.map((label) => (
@@ -135,7 +145,8 @@ function PriceListList() {
               </Tr>
             ))}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

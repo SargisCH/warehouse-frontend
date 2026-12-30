@@ -4,6 +4,7 @@ import { ClientOpenItems, MoneyListResponse, Payment, Repayment } from "types";
 
 // «Վճարումներ» / «Մարումներ» list filters.
 export type MoneyFilters = {
+  page?: number;
   searchTerm?: string;
   dateFrom?: string;
   dateTo?: string;

@@ -41,6 +41,7 @@ export default function SelectedFilterPanel({
       }
     }
     const newSearchParams = new URLSearchParams(newParams);
+    newSearchParams.delete("page");
     history.replace({
       pathname: location.pathname,
       search: newSearchParams.toString(),

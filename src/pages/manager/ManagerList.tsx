@@ -1,3 +1,5 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
+import { ResponsiveTable } from "components/table/ResponsiveTable";
 import { useEffect } from "react";
 import {
   Alert,
@@ -7,7 +9,6 @@ import {
   Box,
   Flex,
   Input,
-  Table,
   Tbody,
   Td,
   Text,
@@ -25,7 +26,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useGetManagersQuery } from "api/manager";
+import { useManagerPageQuery } from "api/listPages";
 import { Manager } from "types";
 // Custom components
 import Card from "components/card/Card";
@@ -55,12 +56,14 @@ function ManagerList({ deliverer = false }: { deliverer?: boolean }) {
     queryObject.sortOrder = sorting[0].desc ? "desc" : "asc";
   }
 
+  const paging = useListPage(queryObject);
   const {
-    data: managers = [],
+    currentData: data,
     refetch,
     isLoading,
     isError,
-  } = useGetManagersQuery(queryObject);
+  } = useManagerPageQuery({ ...queryObject, page: paging.page });
+  const managers = data?.rows ?? [];
 
   useEffect(() => {
     const timeout = setTimeout(() => setSearchFilter(searchTerm), 500);
@@ -154,7 +157,7 @@ function ManagerList({ deliverer = false }: { deliverer?: boolean }) {
       position={"static"}
     >
       <Box px="25px" mb="8px">
-        <Flex justifyContent={"space-between"}>
+        <Flex wrap="wrap" justifyContent={"space-between"}>
           <Text
             color={textColor}
             fontSize="22px"
@@ -176,7 +179,7 @@ function ManagerList({ deliverer = false }: { deliverer?: boolean }) {
             link={deliverer ? links.createDeliverer : links.createManager}
           />
         </Flex>
-        <Flex marginTop={"20px"} justifyContent="flex-start">
+        <Flex wrap="wrap" marginTop={"20px"} justifyContent="flex-start">
           <Box marginRight={10} width={"200px"}>
             <Input
               placeholder={t("common.searchTerm")}
@@ -196,7 +199,13 @@ function ManagerList({ deliverer = false }: { deliverer?: boolean }) {
         </Alert>
       )}
       <Box>
-        <Table variant="simple" color="gray.500" mb="24px" mt="12px">
+        <ResponsiveTable
+          externallyPaged
+          variant="simple"
+          color="gray.500"
+          mb="24px"
+          mt="12px"
+        >
           <Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Tr key={headerGroup.id}>
@@ -273,7 +282,8 @@ function ManagerList({ deliverer = false }: { deliverer?: boolean }) {
               </Tr>
             ))}
           </Tbody>
-        </Table>
+        </ResponsiveTable>
+        <ListPage {...paging} count={data?.totals.count} />
       </Box>
     </Card>
   );

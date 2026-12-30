@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { Alert, Button, Flex, Spinner, Text } from "@chakra-ui/react";
 import {
   CompanyCashMovement,
@@ -17,8 +18,9 @@ export default function BalanceHistory() {
   const { data: cash, isError: cashError } = useGetCompanyCashQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
-  const { data: history, isError: historyError } =
-    useGetCompanyCashHistoryQuery(undefined, {
+  const paging = useListPage({});
+  const { currentData: result, isError: historyError } =
+    useGetCompanyCashHistoryQuery(paging.page, {
       refetchOnMountOrArgChange: true,
     });
   const [opening, setOpening] = useState(false);
@@ -86,16 +88,18 @@ export default function BalanceHistory() {
     >
       {historyError ? (
         <Alert status="error">{t("common.companyCash.historyError")}</Alert>
-      ) : history ? (
+      ) : result ? (
         <DataGrid
           columns={columns}
-          rows={history}
+          externallyPaged
+          rows={result?.rows ?? []}
           rowKey={(row) => `${row.kind}:${row.id}`}
           emptyText={t("common.companyCash.empty")}
         />
       ) : (
         <Spinner />
       )}
+      <ListPage {...paging} count={result?.totals.count} />
       {opening && (
         <AssetForm mode="opening" onClose={() => setOpening(false)} />
       )}

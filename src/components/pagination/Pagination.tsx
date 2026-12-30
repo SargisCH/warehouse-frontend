@@ -9,6 +9,7 @@ interface PaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  compact?: boolean;
   setQueryParams?: boolean;
 }
 
@@ -16,6 +17,7 @@ const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   onPageChange,
+  compact,
   setQueryParams,
 }) => {
   const location = useLocation();
@@ -56,6 +58,30 @@ const Pagination: React.FC<PaginationProps> = ({
     }
     onPageChange(page);
   };
+  if (compact) {
+    return (
+      <Stack direction="row" align="center" justify="center" flexWrap="wrap">
+        <Button
+          minH="44px"
+          isDisabled={currentPage <= 1}
+          onClick={() => handlePageChange(currentPage - 1)}
+        >
+          {t("common.previous")}
+        </Button>
+        <Box aria-live="polite">
+          {currentPage} / {totalPages}
+        </Box>
+        <Button
+          minH="44px"
+          isDisabled={currentPage >= totalPages}
+          onClick={() => handlePageChange(currentPage + 1)}
+        >
+          {t("common.next")}
+        </Button>
+      </Stack>
+    );
+  }
+
   return (
     <Box>
       <Stack direction="row" spacing={2} justify="right" align="center">

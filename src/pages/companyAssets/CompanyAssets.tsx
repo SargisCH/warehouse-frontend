@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import {
   Alert,
   Box,
@@ -38,7 +39,8 @@ function AssetList({
   const { t } = useTranslation();
   const history = useHistory();
   const [adding, setAdding] = useState(false);
-  const { data: assets = [], isLoading, isError } = useGetCompanyAssetsQuery();
+  const paging = useListPage({});
+  const { currentData: result, isLoading, isError } = useGetCompanyAssetsQuery(paging.page);
 
   return (
     <>
@@ -90,11 +92,12 @@ function AssetList({
                 ),
             },
           ]}
-          rows={assets}
+          externallyPaged rows={result?.rows ?? []}
           rowKey={(asset) => asset.id}
           emptyText={t("common.report.noData")}
         />
       )}
+      <ListPage {...paging} count={result?.totals.count} />
       {adding ? (
         <AssetForm
           mode="asset"

@@ -1,8 +1,11 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 // chakra imports
 import {
   Box,
+  Button,
   Flex,
   Drawer,
   DrawerBody,
@@ -72,25 +75,28 @@ export function SidebarResponsive(props: { routes: RoutesType[] }) {
   let menuColor = useColorModeValue("gray.400", "white");
   // // SIDEBAR
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const btnRef = React.useRef();
+  const btnRef = React.useRef<HTMLButtonElement>(null);
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  React.useEffect(() => { onClose(); }, [pathname, onClose]);
 
   const { routes } = props;
    //let isWindows = navigator.platform.startsWith("Win");
   //  BRAND
 
   return (
-    <Flex display={{ sm: "flex", xl: "none" }} alignItems="center">
-      <Flex ref={btnRef} w="max-content" h="max-content" onClick={onOpen}>
+    <Flex display={{ base: "flex", xl: "none" }} alignItems="center">
+      <Button variant="ghost" p={0} type="button" aria-label={t("common.openNavigation")} ref={btnRef} w="44px" h="44px" justifyContent="center" onClick={onOpen}>
         <Icon
           as={IoMenuOutline}
           color={menuColor}
           my="auto"
           w="20px"
           h="20px"
-          me="10px"
+
           _hover={{ cursor: "pointer" }}
         />
-      </Flex>
+      </Button>
       <Drawer
         isOpen={isOpen}
         onClose={onClose}

@@ -111,7 +111,7 @@ export default function Dashboard(props: { [x: string]: any }) {
         <Sidebar routes={routes} display="none" {...rest} />
         <Box
           float="right"
-          height="100vh"
+          height={{ base: "100dvh", md: "100vh" }}
           overflow="auto"
           position="relative"
           maxHeight="100%"
@@ -136,10 +136,35 @@ export default function Dashboard(props: { [x: string]: any }) {
           {getRoute() ? (
             <Box
               mx="auto"
-              p={{ base: "20px", md: "30px" }}
-              pe="20px"
+              p={{ base: "12px", md: "30px" }}
+              pe={{ base: "12px", md: "20px" }}
               minH="calc(100vh - 160px)"
-              pt="50px"
+              pt={{ base: "16px", md: "50px" }}
+              pb={{ base: "88px", md: "30px" }}
+              sx={{
+                "@media (max-width: 47.99em)": {
+                  overflowWrap: "anywhere",
+                  ".chakra-form-control, input, select, textarea": {
+                    maxWidth: "100%",
+                    minWidth: 0,
+                  },
+                  ".chakra-form-control": { width: "100%" },
+                  "input, select, textarea": {
+                    fontSize: "16px",
+                    minHeight: "44px",
+                  },
+                  ".chakra-button": {
+                    minHeight: "44px",
+                    maxWidth: "100%",
+                    whiteSpace: "normal",
+                    height: "auto",
+                    py: 2,
+                  },
+                  ".chakra-tabs__tablist": { flexWrap: "wrap" },
+                  ".chakra-tabs__tab": { whiteSpace: "normal" },
+                  ".chakra-tabs__tab-panel": { px: 0 },
+                },
+              }}
               background={"#f8f9fc"}
             >
               <Switch>

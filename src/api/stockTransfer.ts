@@ -3,6 +3,7 @@ import { toQueryString } from "helpers/money";
 import { StockTransfer, TransferKind } from "types";
 
 export type StockTransferFilters = {
+  page?: number;
   kind: TransferKind;
   searchTerm?: string;
   dateFrom?: string;
@@ -29,7 +30,10 @@ export type CreateStockTransferInput = {
 
 const stockTransferApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getStockTransfers: builder.query<StockTransfer[], StockTransferFilters>({
+    getStockTransfers: builder.query<
+      { rows: StockTransfer[]; totals: { count: number } },
+      StockTransferFilters & { page: number }
+    >({
       providesTags: ["StockTransfers"],
       query: (filters) => ({
         url: `stock-transfer?${toQueryString(filters)}`,

@@ -1,3 +1,4 @@
+import { ListPage, useListPage } from "components/pagination/ListPage";
 import { Button, Checkbox, Flex, useToast } from "@chakra-ui/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import { useSelector } from "react-redux";
 import {
   ManagerStockReportRow,
   useGetManagerStockReportQuery,
+  useLazyGetManagerStockReportQuery,
 } from "api/report";
 import { useGetManagersQuery } from "api/manager";
 import { useGetProductGroupQuery } from "api/productGroup";
@@ -26,31 +28,44 @@ export default function ManagerStockReport() {
     useSelector((state: RootState) => state.user.role) === Role.ADMIN;
   const [managerId, setManagerId] = useState("");
   const [productGroupId, setProductGroupId] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
+  const paging = useListPage({ managerId, productGroupId });
+  const [loadAll, { isFetching: loadingAll }] =
+    useLazyGetManagerStockReportQuery();
+  const [selectedRows, setSelected] = useState<ManagerStockReportRow[]>([]);
+  const selected = selectedRows.map(rowKey);
   const [review, setReview] = useState<ManagerStockReportRow[]>([]);
   const {
     currentData: data,
     isFetching,
     refetch,
   } = useGetManagerStockReportQuery(
-    { managerId, productGroupId },
+    { managerId, productGroupId, page: paging.page },
     { refetchOnMountOrArgChange: true },
   );
   const { data: managers = [] } = useGetManagersQuery();
   const { data: productGroups = [] } = useGetProductGroupQuery();
 
   const rows = data?.rows ?? [];
-  const availableRows = rows.filter((row) => Number(row.quantity) > 0);
-  const selectedRows = availableRows.filter((row) =>
-    selected.includes(rowKey(row)),
-  );
-  const availableManagers = new Set(availableRows.map((row) => row.managerId));
   const sourceId =
-    selectedRows[0]?.managerId ??
-    (availableManagers.size === 1 ? availableRows[0]?.managerId : undefined);
-  const selectable = availableRows.filter((row) => row.managerId === sourceId);
-  const allSelected =
-    selectable.length > 0 && selectable.length === selectedRows.length;
+    selectedRows[0]?.managerId ?? (managerId ? Number(managerId) : undefined);
+  const [allSelected, setAllSelected] = useState(false);
+  const clearSelection = () => {
+    setSelected([]);
+    setAllSelected(false);
+  };
+  const selectAll = async () => {
+    if (!sourceId) return;
+    const result = await loadAll({
+      managerId: String(sourceId),
+      productGroupId,
+    });
+    if (!result.data || result.error) {
+      toast({ title: t("common.ui.requestFailed"), status: "error" });
+      return;
+    }
+    setSelected(result.data.rows.filter((row) => Number(row.quantity) > 0));
+    setAllSelected(true);
+  };
 
   const productColumns: GridColumn<ManagerStockReportRow>[] = [
     { id: "productCode", label: t("common.sale.productCode") },
@@ -79,17 +94,19 @@ export default function ManagerStockReport() {
           }
           isChecked={selected.includes(rowKey(row)) && Number(row.quantity) > 0}
           isDisabled={
+            loadingAll ||
             isFetching ||
             Number(row.quantity) <= 0 ||
             (selectedRows.length > 0 && row.managerId !== sourceId)
           }
-          onChange={(event) =>
+          onChange={(event) => {
+            setAllSelected(false);
             setSelected(
               event.target.checked
-                ? [...selectedRows.map(rowKey), rowKey(row)]
-                : selected.filter((key) => key !== rowKey(row)),
-            )
-          }
+                ? [...selectedRows, row]
+                : selectedRows.filter((item) => rowKey(item) !== rowKey(row)),
+            );
+          }}
         />
       ),
     });
@@ -101,6 +118,7 @@ export default function ManagerStockReport() {
       filters={
         <Flex gap="12px" align="flex-end" wrap="wrap">
           <OptionSelect
+            isDisabled={loadingAll}
             label={t("common.sale.deliverer")}
             options={managers.map((m) => ({
               label: `${m.code} — ${m.name}`,
@@ -109,10 +127,11 @@ export default function ManagerStockReport() {
             value={managerId}
             onChange={(value) => {
               setManagerId(value);
-              setSelected([]);
+              clearSelection();
             }}
           />
           <OptionSelect
+            isDisabled={loadingAll}
             label={t("common.report.productGroup")}
             options={productGroups.map((g) => ({
               label: g.name,
@@ -121,7 +140,7 @@ export default function ManagerStockReport() {
             value={productGroupId}
             onChange={(value) => {
               setProductGroupId(value);
-              setSelected([]);
+              clearSelection();
             }}
           />
           {canReturn && (
@@ -129,18 +148,16 @@ export default function ManagerStockReport() {
               <Checkbox
                 isChecked={allSelected}
                 isIndeterminate={selectedRows.length > 0 && !allSelected}
-                isDisabled={!selectable.length || isFetching}
+                isDisabled={!sourceId || loadingAll || isFetching}
                 onChange={(event) =>
-                  setSelected(
-                    event.target.checked ? selectable.map(rowKey) : [],
-                  )
+                  event.target.checked ? void selectAll() : clearSelection()
                 }
               >
                 {t("common.report.selectAllReturnProducts")}
               </Checkbox>
               <Button
                 colorScheme="teal"
-                isDisabled={!selectedRows.length || isFetching}
+                isDisabled={!selectedRows.length || loadingAll || isFetching}
                 onClick={() => setReview(selectedRows)}
               >
                 {t("common.report.returnProducts")}
@@ -151,6 +168,7 @@ export default function ManagerStockReport() {
       }
     >
       <DataGrid
+        externallyPaged
         columns={columns}
         rows={rows}
         rowKey={rowKey}
@@ -164,12 +182,12 @@ export default function ManagerStockReport() {
           columns={productColumns}
           onClose={() => setReview([])}
           onStockChanged={() => {
-            setSelected([]);
+            clearSelection();
             void refetch();
           }}
           onSaved={() => {
             setReview([]);
-            setSelected([]);
+            clearSelection();
             toast({
               title: t("common.report.returnProductsSaved"),
               status: "success",
@@ -177,6 +195,7 @@ export default function ManagerStockReport() {
           }}
         />
       )}
+      <ListPage {...paging} count={data?.totalCount} />
     </ReportCard>
   );
 }

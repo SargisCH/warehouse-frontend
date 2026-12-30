@@ -34,6 +34,9 @@ const priceListApi = api.injectEndpoints({
         };
       },
     }),
+    getPriceListPage: builder.query<{rows:PriceList[]; totals:{count:number}}, ListArgs & {page:number}>({
+      query: (params) => ({url:"price-list",params}),
+    }),
     getPriceLists: builder.query<PriceList[], ListArgs | void>({
       query: (arg: ListArgs = {}) => {
         const queryString = `searchTerm=${arg.searchTerm || ""}&sortKey=${
@@ -66,22 +69,15 @@ const priceListApi = api.injectEndpoints({
         method: "GET",
       }),
     }),
-    getPriceListProducts: builder.query<
-      ProductItem[],
-      { searchTerm?: string } | void
-    >({
-      query: (arg: { searchTerm?: string } = {}) => ({
-        url: `price-list/products?searchTerm=${encodeURIComponent(
-          arg.searchTerm || "",
-        )}`,
-        method: "GET",
-      }),
+    getPriceListProducts: builder.query<{data:ProductItem[];totalCount:number},{searchTerm:string;page:number}>({
+      query: (params) => ({url:"price-list/products",params}),
     }),
   }),
 });
 
 export const {
   useCreatePriceListMutation,
+  useGetPriceListPageQuery,
   useGetPriceListsQuery,
   useLazyGetPriceListsQuery,
   useGetPriceListByIdQuery,

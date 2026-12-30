@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import StockHistory from "pages/stockHistory/StockHistory";
 import { Box } from "@chakra-ui/react";
 import { Switch, useRouteMatch } from "react-router-dom";
@@ -6,10 +7,11 @@ import ProductList from "./ProductList";
 import UpsertProduct from "./UpsertProduct";
 
 export default function Product() {
+  const { t } = useTranslation();
   const match = useRouteMatch();
   return (
     <Box>
-      <h1>Product</h1>
+      <h1>{t("common.products")}</h1>
       <Switch>
         <Route path={`${match.path}`} exact={true}>
           <ProductList />
